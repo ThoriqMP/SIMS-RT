@@ -105,7 +105,7 @@ export function LandingPage() {
               </Link>
               <a
                 href="#verifikasi"
-                className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#08174A] px-4 py-2.5 sm:px-5 sm:py-3.5 text-xs sm:text-sm font-bold text-[#08174A] hover:bg-[#F4F7FF] transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 sm:px-5 sm:py-3.5 text-xs sm:text-sm font-bold text-[#08174A] shadow-2xs hover:bg-[#F4F7FF] transition"
               >
                 <QrCode className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#1931C4]" />
                 <span>Cek Keaslian Surat</span>
@@ -334,7 +334,7 @@ export function LandingPage() {
 
       {/* Mid Callout Banner: Verifikasi QR Publik (Matching "Let's make things happen") */}
       <section id="verifikasi" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12 lg:pb-16">
-        <div className="rounded-2xl sm:rounded-3xl bg-[#EFF5FF] border-[1.5px] border-[#08174A] p-5 sm:p-8 lg:p-12 grid lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+        <div className="rounded-2xl sm:rounded-3xl bg-[#EFF5FF] border border-blue-200/80 shadow-xs p-5 sm:p-8 lg:p-12 grid lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-7 min-w-0 space-y-3 sm:space-y-4">
             <div className="inline-flex items-center gap-2 rounded-lg bg-[#A6D4FF] px-2.5 py-1 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#08174A]">
               <QrCode className="h-3.5 w-3.5" /> Verifikasi Dokumen Publik
@@ -353,7 +353,7 @@ export function LandingPage() {
                 placeholder="Masukkan kode token QR dokumen..."
                 value={qrTokenInput}
                 onChange={(e) => setQrTokenInput(e.target.value)}
-                className="w-full min-w-0 flex-1 rounded-xl bg-white border-[1.5px] border-[#08174A] px-4 py-3 text-sm text-[#08174A] placeholder:text-slate-400 focus:border-[#1931C4] focus:outline-none"
+                className="w-full min-w-0 flex-1 rounded-xl bg-white border border-slate-300 px-4 py-3 text-sm text-[#08174A] placeholder:text-slate-400 focus:border-[#1931C4] focus:outline-none"
               />
               <button
                 type="submit"
@@ -644,7 +644,7 @@ export function LandingPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/pengumuman"
-              className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#08174A] bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#08174A] hover:bg-[#F4F7FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#08174A] shadow-2xs hover:bg-[#F4F7FF]"
             >
               <span>Semua Artikel</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -667,9 +667,8 @@ export function LandingPage() {
               <Link
                 key={item.id}
                 to={`/pengumuman/${item.id}`}
-                className={`rt-card-bento group rounded-3xl p-6 flex flex-col justify-between gap-4 transition hover:-translate-y-0.5 ${
-                  item.is_pinned ? 'bg-[#EFF5FF]' : 'bg-white'
-                }`}
+                className={`rt-card-bento group rounded-3xl p-6 flex flex-col justify-between gap-4 transition hover:-translate-y-0.5 ${item.is_pinned ? 'bg-[#EFF5FF]' : 'bg-white'
+                  }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">

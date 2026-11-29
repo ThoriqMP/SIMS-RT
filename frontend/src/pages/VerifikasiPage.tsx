@@ -19,7 +19,7 @@ export function VerifikasiPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FF] flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-white rounded-3xl border-[1.5px] border-[#08174A] shadow-[0_6px_0_0_#08174A] overflow-hidden">
+      <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-900/8 overflow-hidden">
         <div className="bg-[#08174A] px-6 py-5 text-white flex items-center gap-3">
           <FileCheck2 className="h-7 w-7 text-[#A6D4FF]" />
           <div>

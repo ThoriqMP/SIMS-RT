@@ -120,9 +120,9 @@ export function PengurusPage({ embedded = false }: { embedded?: boolean }) {
       </div>
 
       {loading ? (
-          <LoadingSection label="Memuat struktur pengurus RT..." />
+        <LoadingSection label="Memuat struktur pengurus RT..." />
       ) : (
-        <div className="rounded-3xl bg-[#08174A] text-white p-6 sm:p-10 lg:p-12 border-[1.5px] border-[#08174A] shadow-[0_6px_0_0_#1931C4]">
+        <div className="rounded-3xl bg-gradient-to-br from-[#08174A] to-[#1931C4] text-white p-6 sm:p-10 lg:p-12 shadow-lg shadow-blue-950/15">
           <div className="max-w-3xl mx-auto flex flex-col items-center">
             {/* Root Node: Ketua RT */}
             <div className="w-full max-w-sm rounded-3xl bg-[#1931C4] border-2 border-[#A6D4FF] p-6 text-center shadow-lg">

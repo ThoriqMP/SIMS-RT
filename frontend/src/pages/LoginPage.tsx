@@ -29,7 +29,7 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FF] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-4xl grid md:grid-cols-2 bg-white rounded-3xl border-[1.5px] border-[#08174A] shadow-[0_6px_0_0_#08174A] overflow-hidden">
+      <div className="w-full max-w-4xl grid md:grid-cols-2 bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-900/8 overflow-hidden">
         {/* Left Hero */}
         <div className="bg-[#08174A] text-white p-8 sm:p-10 flex flex-col justify-between gap-8">
           <div>

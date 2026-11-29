@@ -61,7 +61,7 @@ export function GaleriDetailPage({ embedded = false }: { embedded?: boolean }) {
       {loading ? (
         <LoadingSection label="Memuat dokumentasi kegiatan..." />
       ) : !item ? (
-        <div className="rounded-3xl border-[1.5px] border-[#08174A] bg-white p-8 text-center space-y-3">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-8 text-center space-y-3 shadow-xs">
           <h1 className="text-lg font-extrabold text-[#08174A]">Dokumentasi Tidak Ditemukan</h1>
           <p className="text-xs text-slate-600">
             Foto atau artikel kegiatan yang Anda cari tidak tersedia atau telah dihapus.

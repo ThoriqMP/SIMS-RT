@@ -76,7 +76,7 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
         ) : !user ? (
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#08174A] px-4 py-2 text-xs font-bold text-[#08174A] hover:bg-[#F4F7FF] w-fit"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#08174A] shadow-2xs hover:bg-[#F4F7FF] w-fit"
           >
             Masuk Akun RT 003 untuk Mewartakan
           </Link>
@@ -102,7 +102,7 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
       {loading ? (
           <LoadingSection label="Memuat galeri kegiatan..." />
       ) : items.length === 0 ? (
-        <div className="rounded-3xl border-[1.5px] border-[#08174A] bg-[#F4F7FF] p-12 text-center text-sm text-slate-600">
+        <div className="rounded-3xl border border-slate-200/80 bg-[#F4F7FF] p-12 text-center text-sm text-slate-600">
           Belum ada dokumentasi kegiatan untuk kategori ini.
         </div>
       ) : (

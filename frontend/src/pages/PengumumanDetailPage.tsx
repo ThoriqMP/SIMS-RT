@@ -60,7 +60,7 @@ export function PengumumanDetailPage() {
         {loading ? (
           <LoadingSection label="Memuat isi artikel pengumuman..." />
         ) : !article ? (
-          <div className="rounded-3xl border-[1.5px] border-[#08174A] bg-white p-8 text-center space-y-3">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-8 text-center space-y-3 shadow-xs">
             <h1 className="text-lg font-extrabold text-[#08174A]">Artikel Tidak Ditemukan</h1>
             <p className="text-xs text-slate-600">
               Pengumuman yang Anda cari mungkin sudah dihapus atau tautan tidak valid.

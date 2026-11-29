@@ -51,7 +51,7 @@ export function PengumumanCreatePage() {
         </Link>
 
         {!canPost ? (
-          <div className="rounded-3xl border-[1.5px] border-[#08174A] bg-white p-8 text-center space-y-3">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-8 text-center space-y-3 shadow-xs">
             <h1 className="text-lg font-extrabold text-[#08174A]">Masuk Diperlukan</h1>
             <p className="text-xs text-slate-600">
               Hanya akun warga atau pengurus RT 003 yang terdaftar yang dapat menulis pengumuman.

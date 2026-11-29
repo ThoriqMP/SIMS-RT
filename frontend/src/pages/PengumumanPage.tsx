@@ -67,7 +67,7 @@ export function PengumumanPage() {
           ) : !user ? (
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#08174A] px-4 py-2 text-xs font-bold text-[#08174A] hover:bg-[#F4F7FF] w-fit"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#08174A] shadow-2xs hover:bg-[#F4F7FF] w-fit"
             >
               Masuk Akun RT 003 untuk Mewartakan
             </Link>
@@ -82,8 +82,8 @@ export function PengumumanPage() {
               type="button"
               onClick={() => setFilter(kat)}
               className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${filter === kat
-                  ? 'bg-[#08174A] text-white'
-                  : 'bg-[#F4F7FF] text-[#08174A] border border-slate-200 hover:bg-[#A6D4FF]/50'
+                ? 'bg-[#08174A] text-white'
+                : 'bg-[#F4F7FF] text-[#08174A] border border-slate-200 hover:bg-[#A6D4FF]/50'
                 }`}
             >
               {kat}
@@ -94,7 +94,7 @@ export function PengumumanPage() {
         {loading ? (
           <LoadingSection label="Memuat artikel & pengumuman..." />
         ) : items.length === 0 ? (
-          <div className="rounded-3xl border-[1.5px] border-[#08174A] bg-[#F4F7FF] p-12 text-center text-sm text-slate-600">
+          <div className="rounded-3xl border border-slate-200/80 bg-[#F4F7FF] p-12 text-center text-sm text-slate-600">
             Belum ada pengumuman untuk kategori ini.
           </div>
         ) : (

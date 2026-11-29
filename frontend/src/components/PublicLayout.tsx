@@ -81,7 +81,7 @@ export function PublicLayout({ children, settings: propSettings }: Props) {
           <div className="flex items-center shrink-0">
             <Link
               to={user ? '/dasbor' : '/login'}
-              className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#08174A] bg-white px-3.5 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#08174A] hover:bg-[#08174A] hover:text-white transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#08174A] shadow-2xs hover:bg-[#08174A] hover:text-white hover:border-[#08174A] transition"
             >
               <span>{user ? 'Buka Dasbor' : 'Masuk / Daftar'}</span>
             </Link>
