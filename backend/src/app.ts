@@ -16,9 +16,21 @@ import publicRoutes from './routes/public';
 import galeriRoutes from './routes/galeri';
 
 export function createApp() {
-  const db = getDb();
-  initSchema(db);
-  seedDatabase(db);
+  let initPromise: Promise<void> | null = null;
+
+  const ensureDbReady = () => {
+    if (!initPromise) {
+      initPromise = (async () => {
+        const db = getDb();
+        await initSchema(db);
+        await seedDatabase(db);
+      })().catch((err) => {
+        initPromise = null;
+        throw err;
+      });
+    }
+    return initPromise;
+  };
 
   const app = express();
   app.set('trust proxy', 1);
@@ -30,6 +42,15 @@ export function createApp() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', service: 'SIM-RT API', version: '1.1.0' });
+  });
+
+  app.use('/api', async (_req, _res, next) => {
+    try {
+      await ensureDbReady();
+      next();
+    } catch (err) {
+      next(err);
+    }
   });
 
   app.use('/api/auth', authRoutes);

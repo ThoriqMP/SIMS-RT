@@ -5,7 +5,7 @@ Aplikasi web *full-stack* untuk digitalisasi administrasi tingkat Rukun Tetangga
 ## Stack Teknologi
 
 - **Frontend:** React 18, TypeScript, Vite, Tailwind CSS v4, Lucide Icons
-- **Backend:** Node.js, Express, TypeScript, SQLite (`node:sqlite`), JWT, Bcryptjs, Multer
+- **Backend:** Node.js, Express, TypeScript, PostgreSQL (`pg` / Supabase) + fallback SQLite (`node:sqlite`), JWT, Bcryptjs, Multer + Supabase Storage
 - **Dokumen & Ekspor:** PDFKit + QRCode (surat & laporan resmi bertanda tangan digital), ExcelJS (ekspor `.xlsx`)
 
 ## Fitur Utama (6 Modul)
@@ -41,15 +41,25 @@ npm test
 | Warga (Pra-Sejahtera) | `081234567805` | Siti Aminah |
 | Pengurus RW | `081234567809` | Drs. Hendra Wijaya |
 
-## Hosting / Deploy ke Vercel
+## Hosting / Deploy ke Vercel + Supabase
 
-Proyek ini sudah dilengkapi [`vercel.json`](vercel.json) dan *serverless entrypoint* [`api/index.ts`](api/index.ts) dengan runtime **Node.js 24.x**.
+Proyek ini sudah dilengkapi [`vercel.json`](vercel.json) dan *serverless entrypoint* [`api/index.ts`](api/index.ts) dengan dukungan **Supabase PostgreSQL** dan **Supabase Storage** (dengan *fallback* otomatis ke SQLite lokal saat development).
 
-1. Import repositori GitHub di dashboard Vercel (Framework Preset: **Other** / otomatis membaca `vercel.json`).
-2. Tambahkan *Environment Variable* di Vercel **Settings → Environment Variables**:
-   - `JWT_SECRET`: string acak panjang untuk menandatangani token login.
-   - `PUBLIC_APP_URL` *(opsional)*: URL domain Vercel Anda (misal `https://sims-rt.vercel.app`) untuk tautan QR Code pada PDF.
-3. Klik **Deploy**.
+1. **Siapkan Supabase:**
+   - Buat proyek baru di [Supabase](https://supabase.com).
+   - Buka **Connect → Connection String → Transaction Pooler** (port **6543**, paling cocok untuk Vercel Serverless) dan salin URL-nya (ganti `[YOUR-PASSWORD]` dengan password database Anda).
+   - Buka **Storage → New bucket**, beri nama `simrt-uploads`, lalu centang **Public bucket** agar foto galeri, pengurus, aduan, dan bukti bayar dapat diakses.
+   - Buka **Project Settings → API** untuk menyalin `Project URL` (`SUPABASE_URL`) dan `service_role` key (`SUPABASE_SERVICE_ROLE_KEY`).
+2. **Import & Konfigurasi di Vercel:**
+   - Import repositori GitHub di dashboard Vercel (Framework Preset: **Other** / otomatis membaca `vercel.json`).
+   - Tambahkan *Environment Variables* di Vercel **Settings → Environment Variables**:
+     - `DATABASE_URL`: Connection string **Transaction Pooler** (`port 6543`) dari Supabase.
+     - `SUPABASE_URL`: URL proyek Supabase (`https://<project-ref>.supabase.co`).
+     - `SUPABASE_SERVICE_ROLE_KEY`: Kunci `service_role` Supabase Storage (hanya dipakai di server, aman dari browser).
+     - `SUPABASE_STORAGE_BUCKET`: `simrt-uploads` *(opsional, default `simrt-uploads`)*.
+     - `JWT_SECRET`: string acak panjang untuk menandatangani token login.
+     - `PUBLIC_APP_URL` *(opsional)*: URL domain Vercel Anda (misal `https://sims-rt.vercel.app`) untuk tautan QR Code pada PDF.
+3. Klik **Deploy** — skema tabel dan data awal akan otomatis dibuat saat request pertama masuk.
 
 > [!NOTE]
-> Di Vercel Serverless, SQLite (`/tmp/simrt.db`) dan unggahan file (`/tmp/uploads`) bersifat sementara (*ephemeral* — data awal otomatis di-*seed* saat *cold start* dan perubahan dapat ter-reset saat kontainer restart). Untuk penggunaan produksi permanen jangka panjang, sambungkan ke database eksternal (seperti Turso/PostgreSQL) dan penyimpanan objek (*Vercel Blob* / *Cloudinary*).
+> Jika `DATABASE_URL` tidak diisi, aplikasi otomatis memakai SQLite (`/tmp/simrt.db` di Vercel atau `backend/data/simrt.db` di lokal). Untuk produksi permanen di Vercel, pastikan `DATABASE_URL`, `SUPABASE_URL`, dan `SUPABASE_SERVICE_ROLE_KEY` terisi.

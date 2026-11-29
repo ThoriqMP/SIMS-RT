@@ -12,9 +12,9 @@ export async function sendWaNotification(
   let status = 'Terkirim (Simulasi)';
 
   try {
-    const settings = db.prepare('SELECT wa_webhook_url FROM rt_settings WHERE id = 1').get() as
-      | Pick<RtSettings, 'wa_webhook_url'>
-      | undefined;
+    const settings = await db.get<Pick<RtSettings, 'wa_webhook_url'>>(
+      'SELECT wa_webhook_url FROM rt_settings WHERE id = 1'
+    );
 
     if (settings?.wa_webhook_url && settings.wa_webhook_url.startsWith('http') && target !== '-') {
       const controller = new AbortController();
@@ -37,10 +37,15 @@ export async function sendWaNotification(
     status = 'Terkirim (Simulasi)';
   }
 
-  db.prepare(
+  await db.run(
     `INSERT INTO notifikasi_wa_log (tujuan_wa, nama_penerima, tipe_pesan, pesan, status)
-     VALUES (?, ?, ?, ?, ?)`
-  ).run(target, namaPenerima, tipePesan, pesan, status);
+     VALUES (?, ?, ?, ?, ?)`,
+    target,
+    namaPenerima,
+    tipePesan,
+    pesan,
+    status
+  );
 }
 
 export async function broadcastEmergencyToPengurus(
@@ -50,12 +55,10 @@ export async function broadcastEmergencyToPengurus(
   deskripsi: string
 ): Promise<void> {
   const db = getDb();
-  const officers = db
-    .prepare(
-      `SELECT nama, no_wa, role FROM users
-       WHERE role IN ('KETUA_RT', 'SEKRETARIS', 'BENDAHARA') AND is_active = 1`
-    )
-    .all() as Array<{ nama: string; no_wa: string | null; role: string }>;
+  const officers = await db.all<{ nama: string; no_wa: string | null; role: string }>(
+    `SELECT nama, no_wa, role FROM users
+     WHERE role IN ('KETUA_RT', 'SEKRETARIS', 'BENDAHARA') AND is_active = 1`
+  );
 
   const pesan = `[DARURAT RT] Pelapor: ${namaPelapor}. Insiden: ${judul} di ${lokasi}. Detail: ${deskripsi}. Segera tindak lanjuti!`;
 

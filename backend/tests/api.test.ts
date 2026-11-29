@@ -41,7 +41,7 @@ async function req(
 }
 
 test.before(async () => {
-  resetDbInstance(dbFile);
+  await resetDbInstance(dbFile);
   const app = createApp();
   await new Promise<void>((resolve) => {
     server = app.listen(0, '127.0.0.1', () => {
@@ -54,7 +54,7 @@ test.before(async () => {
 
 test.after(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
-  closeDb();
+  await closeDb();
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 

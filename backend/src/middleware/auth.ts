@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response, NextFunction, RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
 import { AuthUser, UserRole } from '../types';
 import { getDb } from '../db/database';
@@ -7,6 +7,14 @@ const JWT_SECRET = process.env.JWT_SECRET || 'simrt-secret-key-2026-dev';
 
 export interface AuthRequest extends Request {
   user?: AuthUser;
+}
+
+export function asyncHandler(
+  fn: (req: AuthRequest, res: Response, next: NextFunction) => Promise<void>
+): RequestHandler {
+  return (req, res, next) => {
+    Promise.resolve(fn(req as AuthRequest, res, next)).catch(next);
+  };
 }
 
 export function signToken(user: AuthUser): string {
@@ -23,7 +31,7 @@ export function signToken(user: AuthUser): string {
   );
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void {
+export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization;
   const queryToken = typeof req.query.token === 'string' ? req.query.token : undefined;
   const rawToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : queryToken;
@@ -36,9 +44,10 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   try {
     const payload = jwt.verify(rawToken, JWT_SECRET) as { id: number };
     const db = getDb();
-    const user = db
-      .prepare('SELECT id, warga_id, kk_id, nik, no_wa, nama, role, is_active FROM users WHERE id = ?')
-      .get(payload.id) as (AuthUser & { is_active: number }) | undefined;
+    const user = await db.get<AuthUser & { is_active: number }>(
+      'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, is_active FROM users WHERE id = ?',
+      payload.id
+    );
 
     if (!user || !user.is_active) {
       res.status(401).json({ error: 'Akun tidak ditemukan atau dinonaktifkan.' });
