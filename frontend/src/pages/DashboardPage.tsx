@@ -59,13 +59,13 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Greeting Banner */}
-      <div className="rounded-3xl bg-[#08174A] text-white p-6 border-[1.5px] border-[#08174A] shadow-[0_4px_0_0_#1931C4] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-[#08174A]">
+      <div className="rounded-2xl sm:rounded-3xl bg-[#08174A] text-white p-4 sm:p-6 border-[1.5px] border-[#08174A] shadow-[0_4px_0_0_#1931C4] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#08174A]">
             Dasbor {roleLabel(user?.role || '')}
           </span>
-          <h1 className="text-2xl font-extrabold mt-2">Selamat Datang, {user?.nama}</h1>
-          <p className="text-sm text-slate-300 mt-1">
+          <h1 className="text-xl sm:text-2xl font-extrabold mt-2">Selamat Datang, {user?.nama}</h1>
+          <p className="text-xs sm:text-sm text-slate-300 mt-1">
             Ringkasan statistik kependudukan, transparansi kas RT, dan layanan administrasi real-time.
           </p>
         </div>

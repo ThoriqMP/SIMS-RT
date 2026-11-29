@@ -96,8 +96,8 @@ export function ProfilPage() {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-extrabold text-[#08174A]">Ubah Data Diri &amp; Akun</h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-[#08174A]">Ubah Data Diri &amp; Akun</h1>
+        <p className="text-xs sm:text-sm text-slate-600 mt-1">
           Perbarui nama lengkap, kontak WhatsApp, NIK, data kependudukan pribadi, serta kata sandi akun Anda.
         </p>
       </div>

@@ -94,8 +94,8 @@ export function SuratPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Layanan Persuratan Digital (E-Surat)</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Layanan Persuratan Digital (E-Surat)</h1>
+          <p className="text-xs sm:text-sm text-slate-500">
             Pengajuan surat mandiri, penomoran otomatis sekretariat, serta pengesahan tanda tangan QR Code Ketua RT.
           </p>
         </div>

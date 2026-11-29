@@ -478,9 +478,9 @@ export function LaporanPage() {
 
           {/* RT Settings */}
           {settingsForm && (
-            <form onSubmit={handleSaveSettings} className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+            <form onSubmit={handleSaveSettings} className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-3">
               <h2 className="font-bold text-slate-900">Pengaturan Identitas RT &amp; Tarif Iuran</h2>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-600">Nama RT</label>
                   <input
@@ -500,7 +500,7 @@ export function LaporanPage() {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-600">Nama Ketua RT</label>
                   <input
@@ -529,7 +529,7 @@ export function LaporanPage() {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-600">Iuran Kas RT (Rp)</label>
                   <input

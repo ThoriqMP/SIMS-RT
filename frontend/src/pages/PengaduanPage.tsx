@@ -72,8 +72,8 @@ export function PengaduanPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Pengaduan &amp; Pelaporan Darurat</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Pengaduan &amp; Pelaporan Darurat</h1>
+          <p className="text-xs sm:text-sm text-slate-500">
             Laporkan kerusakan fasilitas, masalah kebersihan/keamanan, atau aktifkan Tombol Darurat saat insiden mendesak.
           </p>
         </div>

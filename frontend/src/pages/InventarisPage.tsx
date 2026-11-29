@@ -111,8 +111,8 @@ export function InventarisPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Inventaris &amp; Peminjaman Aset RT</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Inventaris &amp; Peminjaman Aset RT</h1>
+          <p className="text-xs sm:text-sm text-slate-500">
             Katalog aset bersama dan pelacakan peminjaman dengan pembaruan stok tersedia secara otomatis.
           </p>
         </div>
@@ -127,7 +127,7 @@ export function InventarisPage() {
         )}
       </div>
 
-      <div className="flex gap-2 bg-white p-2 rounded-2xl border border-slate-200 w-fit">
+      <div className="flex overflow-x-auto gap-1.5 sm:gap-2 bg-white p-1.5 sm:p-2 rounded-2xl border border-slate-200 w-full sm:w-fit">
         <button
           onClick={() => setTab('katalog')}
           className={`px-4 py-2 rounded-xl text-sm font-semibold ${

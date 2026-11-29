@@ -140,8 +140,8 @@ export function KependudukanPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Manajemen Kependudukan</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Manajemen Kependudukan</h1>
+          <p className="text-xs sm:text-sm text-slate-500">
             {user?.role === 'WARGA'
               ? 'Data Kartu Keluarga dan anggota keluarga Anda (NIK warga lain disamarkan demi privasi).'
               : 'Basis data terpusat Kartu Keluarga, Warga, penyaringan Bansos, dan Mutasi Warga.'}
@@ -183,11 +183,11 @@ export function KependudukanPage() {
       </div>
 
       {/* Tabs & Filters */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
-        <div className="flex gap-2">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-2xl border border-slate-200">
+        <div className="flex overflow-x-auto gap-1.5 sm:gap-2 pb-1 sm:pb-0">
           <button
             onClick={() => setTab('warga')}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold ${
+            className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${
               tab === 'warga' ? 'bg-[#1931C4] text-white' : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#A6D4FF]/40'
             }`}
           >
@@ -195,7 +195,7 @@ export function KependudukanPage() {
           </button>
           <button
             onClick={() => setTab('kk')}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold ${
+            className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${
               tab === 'kk' ? 'bg-[#1931C4] text-white' : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#A6D4FF]/40'
             }`}
           >
@@ -204,7 +204,7 @@ export function KependudukanPage() {
           {canViewMutasi && (
             <button
               onClick={() => setTab('mutasi')}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold ${
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${
                 tab === 'mutasi' ? 'bg-[#1931C4] text-white' : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#A6D4FF]/40'
               }`}
             >
@@ -474,7 +474,7 @@ export function KependudukanPage() {
                 </option>
               ))}
             </select>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 required
@@ -492,7 +492,7 @@ export function KependudukanPage() {
                 className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <select
                 value={wargaForm.jenis_kelamin}
                 onChange={(e) => setWargaForm({ ...wargaForm, jenis_kelamin: e.target.value })}

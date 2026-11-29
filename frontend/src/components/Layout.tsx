@@ -160,6 +160,32 @@ export function Layout() {
             </div>
             <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
               {navItems.map((item) => renderNavLink(item, () => setSidebarOpen(false)))}
+              <div className="pt-3 mt-3 border-t border-slate-100 space-y-1">
+                <div className="px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Portal Publik
+                </div>
+                <Link
+                  to="/galeri"
+                  onClick={() => setSidebarOpen(false)}
+                  className="block rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-[#EFF5FF] hover:text-[#08174A]"
+                >
+                  Galeri Warga
+                </Link>
+                <Link
+                  to="/pengurus"
+                  onClick={() => setSidebarOpen(false)}
+                  className="block rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-[#EFF5FF] hover:text-[#08174A]"
+                >
+                  Pengurus RT
+                </Link>
+                <Link
+                  to="/"
+                  onClick={() => setSidebarOpen(false)}
+                  className="block rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-[#EFF5FF] hover:text-[#08174A]"
+                >
+                  Beranda Publik
+                </Link>
+              </div>
             </nav>
             <div className="p-4 border-t border-slate-200">
               <div className="text-xs font-bold text-[#1931C4]">{roleLabel(user?.role || '')}</div>
@@ -257,7 +283,7 @@ export function Layout() {
           </div>
         )}
 
-        <main className="flex-1 p-3.5 sm:p-5 lg:p-8 max-w-7xl w-full mx-auto pb-24 lg:pb-10">
+        <main className="flex-1 p-3.5 sm:p-5 lg:p-8 max-w-7xl w-full min-w-0 mx-auto pb-28 lg:pb-10">
           <Outlet />
         </main>
       </div>
