@@ -257,19 +257,22 @@ export function Layout() {
           </div>
         )}
 
-        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto pb-24 lg:pb-10">
+        <main className="flex-1 p-3.5 sm:p-5 lg:p-8 max-w-7xl w-full mx-auto pb-24 lg:pb-10">
           <Outlet />
         </main>
       </div>
 
-      {/* Mobile Bottom Nav */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5 h-16">
+      {/* Floating Glass Mobile Bottom Navigation */}
+      <nav
+        aria-label="Navigasi Dasbor Mobile"
+        className="lg:hidden fixed bottom-3.5 inset-x-3 z-40 mx-auto max-w-md rounded-2xl bg-white/75 backdrop-blur-xl border border-white/80 shadow-[0_8px_32px_rgba(8,23,74,0.18)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
+      >
         {[
           { to: '/dasbor', label: 'Dasbor', icon: Home },
           { to: '/surat', label: 'Surat', icon: FileText },
           { to: '/keuangan', label: 'Kas', icon: Wallet },
           { to: '/pengaduan', label: 'Aduan', icon: MessageSquareWarning },
-          { to: '/laporan', label: 'Laporan', icon: BarChart3 },
+          { to: '/profil', label: 'Profil', icon: UserCircle },
         ].map((item) => {
           const Icon = item.icon;
           return (
@@ -278,11 +281,14 @@ export function Layout() {
               to={item.to}
               end={item.to === '/dasbor'}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${isActive ? 'text-[#1931C4]' : 'text-slate-500'
+                `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1 text-[10px] font-bold leading-tight transition ${
+                  isActive
+                    ? 'bg-[#1931C4] text-white shadow-xs'
+                    : 'text-[#08174A]/75 hover:bg-[#08174A]/5 hover:text-[#08174A]'
                 }`
               }
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-4 w-4" />
               <span>{item.label}</span>
             </NavLink>
           );

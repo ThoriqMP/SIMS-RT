@@ -105,36 +105,36 @@ export function LandingPage() {
   return (
     <PublicLayout settings={settings}>
       {/* Hero Section (Split 2-col editorial + custom geometric SVG illustration) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-16 lg:pb-14">
-        <div className="grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-lg bg-[#A6D4FF] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#08174A]">
-              <MapPin className="h-3.5 w-3.5" />
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pt-10 sm:pb-12 lg:pt-16 lg:pb-14">
+        <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+          <div className="lg:col-span-6 space-y-4 sm:space-y-6">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#A6D4FF] px-2.5 py-1 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#08174A]">
+              <MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               Portal Resmi {settings?.nama_rt || 'RT 003 WAHANA CIKARANG'}
             </span>
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-[#08174A]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15] text-[#08174A]">
               Mengelola Administrasi RT Secara Digital &amp; Transparan
             </h1>
 
-            <p className="text-base text-slate-600 leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
               Portal layanan mandiri warga {settings?.nama_rt || 'RT 003 WAHANA CIKARANG'}, Kel.{' '}
               {settings?.kelurahan || 'Sukadami'}, {settings?.kota || 'Kabupaten Bekasi'}. Ajukan surat pengantar bertanda
               tangan QR Code, pantau saldo kas terbuka, pinjam inventaris, dan ikuti agenda lingkungan.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               <Link
                 to={user ? '/surat' : '/login'}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#08174A] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#1931C4] transition shadow-sm"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#08174A] px-4 py-2.5 sm:px-6 sm:py-3.5 text-xs sm:text-sm font-bold text-white hover:bg-[#1931C4] transition shadow-sm"
               >
                 <span>{user ? 'Ajukan E-Surat Sekarang' : 'Masuk Layanan Warga'}</span>
               </Link>
               <a
                 href="#verifikasi"
-                className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#08174A] px-5 py-3.5 text-sm font-bold text-[#08174A] hover:bg-[#F4F7FF] transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#08174A] px-4 py-2.5 sm:px-5 sm:py-3.5 text-xs sm:text-sm font-bold text-[#08174A] hover:bg-[#F4F7FF] transition"
               >
-                <QrCode className="h-4 w-4 text-[#1931C4]" />
+                <QrCode className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#1931C4]" />
                 <span>Cek Keaslian Surat</span>
               </a>
             </div>
@@ -144,7 +144,7 @@ export function LandingPage() {
           <div className="lg:col-span-6 flex justify-center">
             <svg
               viewBox="0 0 520 400"
-              className="w-full max-w-lg h-auto"
+              className="w-full max-w-[270px] sm:max-w-md lg:max-w-lg h-auto"
               role="img"
               aria-label="Ilustrasi Portal Digital SIM-RT"
             >
@@ -195,64 +195,64 @@ export function LandingPage() {
         </div>
 
         {/* Clean Trust & Live Metrics Strip (Mirroring logo bar in reference) */}
-        <div className="mt-10 pt-8 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-center">
-          <div className="px-3 py-2">
-            <div className="text-xl font-extrabold text-[#08174A]">{loading ? '...' : `${stats?.totalKkAktif || 0} KK`}</div>
-            <div className="text-xs font-semibold text-slate-500">Keluarga Aktif</div>
+        <div className="mt-6 pt-6 sm:mt-10 sm:pt-8 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 text-center">
+          <div className="px-2 py-1.5 sm:px-3 sm:py-2">
+            <div className="text-base sm:text-xl font-extrabold text-[#08174A]">{loading ? '...' : `${stats?.totalKkAktif || 0} KK`}</div>
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-500">Keluarga Aktif</div>
           </div>
-          <div className="px-3 py-2">
-            <div className="text-xl font-extrabold text-[#08174A]">{loading ? '...' : `${stats?.totalJiwaAktif || 0} Jiwa`}</div>
-            <div className="text-xs font-semibold text-slate-500">Warga Terdata</div>
+          <div className="px-2 py-1.5 sm:px-3 sm:py-2">
+            <div className="text-base sm:text-xl font-extrabold text-[#08174A]">{loading ? '...' : `${stats?.totalJiwaAktif || 0} Jiwa`}</div>
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-500">Warga Terdata</div>
           </div>
-          <div className="px-3 py-2">
-            <div className="text-xl font-extrabold text-[#1931C4]">{loading ? '...' : formatRupiah(stats?.saldoAkhir || 0)}</div>
-            <div className="text-xs font-semibold text-slate-500">Saldo Kas RT</div>
+          <div className="px-2 py-1.5 sm:px-3 sm:py-2">
+            <div className="text-base sm:text-xl font-extrabold text-[#1931C4]">{loading ? '...' : formatRupiah(stats?.saldoAkhir || 0)}</div>
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-500">Saldo Kas RT</div>
           </div>
-          <div className="px-3 py-2">
-            <div className="text-xl font-extrabold text-[#08174A]">{loading ? '...' : `${lunasPct}%`}</div>
-            <div className="text-xs font-semibold text-slate-500">Kepatuhan Iuran</div>
+          <div className="px-2 py-1.5 sm:px-3 sm:py-2">
+            <div className="text-base sm:text-xl font-extrabold text-[#08174A]">{loading ? '...' : `${lunasPct}%`}</div>
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-500">Kepatuhan Iuran</div>
           </div>
-          <div className="px-3 py-2">
-            <div className="text-xl font-extrabold text-[#08174A]">{portal?.inventaris?.length || 0} Aset</div>
-            <div className="text-xs font-semibold text-slate-500">Inventaris Bersama</div>
+          <div className="px-2 py-1.5 sm:px-3 sm:py-2">
+            <div className="text-base sm:text-xl font-extrabold text-[#08174A]">{portal?.inventaris?.length || 0} Aset</div>
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-500">Inventaris Bersama</div>
           </div>
-          <div className="px-3 py-2">
-            <div className="text-xl font-extrabold text-[#1931C4]">QR Verified</div>
-            <div className="text-xs font-semibold text-slate-500">Pengesahan Digital</div>
+          <div className="px-2 py-1.5 sm:px-3 sm:py-2">
+            <div className="text-base sm:text-xl font-extrabold text-[#1931C4]">QR Verified</div>
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-500">Pengesahan Digital</div>
           </div>
         </div>
       </section>
 
       {/* Section 1: 2x2 Alternating Bento Services (Matching WizardZ Services Grid) */}
-      <section id="layanan" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-10">
-        <div className="flex flex-col md:flex-row md:items-center gap-5">
-          <h2 className="inline-block rounded-lg bg-[#A6D4FF] px-3.5 py-1.5 text-2xl sm:text-3xl font-extrabold text-[#08174A] w-fit">
+      <section id="layanan" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 space-y-6 sm:space-y-10">
+        <div className="flex flex-col md:flex-row md:items-center gap-3 sm:gap-5">
+          <h2 className="inline-block rounded-lg bg-[#A6D4FF] px-3 py-1 sm:px-3.5 sm:py-1.5 text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#08174A] w-fit">
             Layanan Warga
           </h2>
-          <p className="text-sm text-slate-600 max-w-xl">
+          <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
             Empat layanan mandiri utama sekretariat {settings?.nama_rt || 'RT 003 WAHANA CIKARANG'} yang dapat diakses warga kapan saja
             untuk memangkas birokrasi dan menjaga transparansi.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {/* Card 1: Light Surface */}
           <Link
             to={user ? '/surat' : '/login'}
-            className="rt-card-bento group rounded-3xl bg-white p-7 sm:p-8 flex items-center justify-between gap-4 hover:-translate-y-0.5 transition"
+            className="rt-card-bento group rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-8 flex items-center justify-between gap-4 hover:-translate-y-0.5 transition"
           >
-            <div className="space-y-8">
+            <div className="space-y-5 sm:space-y-8">
               <div>
-                <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-lg sm:text-xl font-extrabold text-[#08174A]">
+                <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-base sm:text-xl font-extrabold text-[#08174A]">
                   E-Surat Mandiri
                 </span>
                 <br />
-                <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-lg sm:text-xl font-extrabold text-[#08174A] mt-1">
+                <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-base sm:text-xl font-extrabold text-[#08174A] mt-1">
                   &amp; Validasi QR Code
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2.5 text-sm font-bold text-[#08174A]">
-                <span className="h-9 w-9 rounded-full bg-[#08174A] text-[#A6D4FF] flex items-center justify-center group-hover:bg-[#1931C4] transition">
+              <div className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#08174A]">
+                <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-[#08174A] text-[#A6D4FF] flex items-center justify-center group-hover:bg-[#1931C4] transition">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
                 <span>{user ? 'Ajukan Surat' : 'Masuk Layanan'}</span>
@@ -271,20 +271,20 @@ export function LandingPage() {
           {/* Card 2: Royal Cobalt Surface */}
           <Link
             to={user ? '/keuangan' : '/login'}
-            className="rt-card-bento group rounded-3xl bg-[#1931C4] text-white p-7 sm:p-8 flex items-center justify-between gap-4 hover:-translate-y-0.5 transition"
+            className="rt-card-bento group rounded-2xl sm:rounded-3xl bg-[#1931C4] text-white p-5 sm:p-8 flex items-center justify-between gap-4 hover:-translate-y-0.5 transition"
           >
-            <div className="space-y-8">
+            <div className="space-y-5 sm:space-y-8">
               <div>
-                <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-lg sm:text-xl font-extrabold text-[#08174A]">
+                <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-base sm:text-xl font-extrabold text-[#08174A]">
                   Transparansi Kas
                 </span>
                 <br />
-                <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-lg sm:text-xl font-extrabold text-[#08174A] mt-1">
+                <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-base sm:text-xl font-extrabold text-[#08174A] mt-1">
                   &amp; Iuran Bulanan
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2.5 text-sm font-bold text-white">
-                <span className="h-9 w-9 rounded-full bg-white text-[#08174A] flex items-center justify-center">
+              <div className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-white">
+                <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white text-[#08174A] flex items-center justify-center">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
                 <span>Cek Tagihan &amp; Kas</span>
@@ -301,20 +301,20 @@ export function LandingPage() {
           {/* Card 3: Deep Midnight Navy Surface */}
           <Link
             to={user ? '/inventaris' : '/login'}
-            className="rt-card-bento group rounded-3xl bg-[#08174A] text-white p-7 sm:p-8 flex items-center justify-between gap-4 hover:-translate-y-0.5 transition"
+            className="rt-card-bento group rounded-2xl sm:rounded-3xl bg-[#08174A] text-white p-5 sm:p-8 flex items-center justify-between gap-4 hover:-translate-y-0.5 transition"
           >
-            <div className="space-y-8">
+            <div className="space-y-5 sm:space-y-8">
               <div>
-                <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-lg sm:text-xl font-extrabold text-[#08174A]">
+                <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-base sm:text-xl font-extrabold text-[#08174A]">
                   Inventaris &amp;
                 </span>
                 <br />
-                <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-lg sm:text-xl font-extrabold text-[#08174A] mt-1">
+                <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-base sm:text-xl font-extrabold text-[#08174A] mt-1">
                   Peminjaman Aset
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2.5 text-sm font-bold text-white">
-                <span className="h-9 w-9 rounded-full bg-[#A6D4FF] text-[#08174A] flex items-center justify-center">
+              <div className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-white">
+                <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-[#A6D4FF] text-[#08174A] flex items-center justify-center">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
                 <span>Lihat {portal?.inventaris?.length || 0} Aset Tersedia</span>
@@ -330,20 +330,20 @@ export function LandingPage() {
           {/* Card 4: Soft Ice-Blue Accent Surface */}
           <Link
             to={user ? '/pengaduan' : '/login'}
-            className="rt-card-bento group rounded-3xl bg-[#F4F7FF] p-7 sm:p-8 flex items-center justify-between gap-4 hover:-translate-y-0.5 transition"
+            className="rt-card-bento group rounded-2xl sm:rounded-3xl bg-[#F4F7FF] p-5 sm:p-8 flex items-center justify-between gap-4 hover:-translate-y-0.5 transition"
           >
-            <div className="space-y-8">
+            <div className="space-y-5 sm:space-y-8">
               <div>
-                <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-lg sm:text-xl font-extrabold text-[#08174A]">
+                <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-base sm:text-xl font-extrabold text-[#08174A]">
                   Pengaduan &amp;
                 </span>
                 <br />
-                <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-lg sm:text-xl font-extrabold text-[#08174A] mt-1">
+                <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-base sm:text-xl font-extrabold text-[#08174A] mt-1">
                   Tombol Darurat
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2.5 text-sm font-bold text-[#08174A]">
-                <span className="h-9 w-9 rounded-full bg-[#08174A] text-[#A6D4FF] flex items-center justify-center group-hover:bg-[#1931C4] transition">
+              <div className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#08174A]">
+                <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-[#08174A] text-[#A6D4FF] flex items-center justify-center group-hover:bg-[#1931C4] transition">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
                 <span>Kirim Aduan / Siaga</span>
@@ -360,13 +360,13 @@ export function LandingPage() {
       </section>
 
       {/* Mid Callout Banner: Verifikasi QR Publik (Matching "Let's make things happen") */}
-      <section id="verifikasi" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 lg:pb-16">
-        <div className="rounded-3xl bg-[#EFF5FF] border-[1.5px] border-[#08174A] p-8 lg:p-12 grid lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-lg bg-[#A6D4FF] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#08174A]">
+      <section id="verifikasi" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12 lg:pb-16">
+        <div className="rounded-2xl sm:rounded-3xl bg-[#EFF5FF] border-[1.5px] border-[#08174A] p-5 sm:p-8 lg:p-12 grid lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+          <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-lg bg-[#A6D4FF] px-2.5 py-1 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#08174A]">
               <QrCode className="h-3.5 w-3.5" /> Verifikasi Dokumen Publik
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#08174A]">
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#08174A] leading-snug">
               Pastikan Keaslian Surat Pengantar &amp; Laporan Resmi RT
             </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl">
@@ -408,9 +408,9 @@ export function LandingPage() {
       </section>
 
       {/* Section 2: Transparansi Lingkungan (Dark 3-Column Card matching "Case study") */}
-      <section id="transparansi" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 lg:pb-16 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-center gap-5">
-          <h2 className="inline-block rounded-lg bg-[#A6D4FF] px-3.5 py-1.5 text-2xl sm:text-3xl font-extrabold text-[#08174A] w-fit">
+      <section id="transparansi" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12 lg:pb-16 space-y-6 sm:space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center gap-3 sm:gap-5">
+          <h2 className="inline-block rounded-lg bg-[#A6D4FF] px-3 py-1 sm:px-3.5 sm:py-1.5 text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#08174A] w-fit">
             Transparansi
           </h2>
           <p className="text-sm text-slate-600 max-w-xl">
@@ -658,10 +658,10 @@ export function LandingPage() {
       </section>
 
       {/* Section 3: Papan Pengumuman & Agenda Warga */}
-      <section id="pengumuman" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-8">
+      <section id="pengumuman" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-16 space-y-6 sm:space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-col md:flex-row md:items-center gap-5">
-            <h2 className="inline-block rounded-lg bg-[#A6D4FF] px-3.5 py-1.5 text-2xl sm:text-3xl font-extrabold text-[#08174A] w-fit">
+          <div className="flex flex-col md:flex-row md:items-center gap-3 sm:gap-5">
+            <h2 className="inline-block rounded-lg bg-[#A6D4FF] px-3 py-1 sm:px-3.5 sm:py-1.5 text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#08174A] w-fit">
               Pengumuman
             </h2>
             <p className="text-sm text-slate-600 max-w-xl">

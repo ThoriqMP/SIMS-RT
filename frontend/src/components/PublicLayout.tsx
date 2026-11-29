@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { AlertTriangle, ArrowUpRight, Menu, PhoneCall, Users, X } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { AlertTriangle, ArrowUpRight, Camera, Home, Megaphone, PhoneCall, QrCode, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { BrandLogo } from './BrandLogo';
@@ -12,8 +12,8 @@ interface Props {
 
 export function PublicLayout({ children, settings: propSettings }: Props) {
   const { user, settings: ctxSettings } = useAuth();
+  const location = useLocation();
   const [publicSettings, setPublicSettings] = useState<any>(propSettings || ctxSettings || null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (propSettings) {
@@ -34,16 +34,24 @@ export function PublicLayout({ children, settings: propSettings }: Props) {
   const navLinkCls = ({ isActive }: { isActive: boolean }) =>
     `transition ${isActive ? 'text-[#1931C4] font-bold underline underline-offset-8 decoration-2' : 'hover:text-[#1931C4]'}`;
 
+  const floatingItemCls = (active: boolean) =>
+    `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1 text-[10px] font-bold leading-tight transition ${
+      active ? 'bg-[#08174A] text-white shadow-xs' : 'text-[#08174A]/75 hover:bg-[#08174A]/5 hover:text-[#08174A]'
+    }`;
+
   return (
     <div className="min-h-screen bg-white text-[#08174A] flex flex-col">
       {/* Shared Portal Publik Navbar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-3 min-w-0">
-            <BrandLogo size="md" />
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-3">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <BrandLogo size="sm" className="lg:hidden" />
+            <BrandLogo size="md" className="hidden lg:inline-flex" />
             <div className="min-w-0">
-              <div className="font-extrabold text-lg tracking-tight text-[#08174A] leading-none">SIM-RT</div>
-              <div className="text-xs font-medium text-slate-500 truncate mt-1">
+              <div className="font-extrabold text-base lg:text-lg tracking-tight text-[#08174A] leading-none">
+                SIM-RT
+              </div>
+              <div className="text-[11px] lg:text-xs font-medium text-slate-500 truncate mt-0.5 lg:mt-1">
                 {settings?.nama_rt || 'RT 003 WAHANA CIKARANG'}
               </div>
             </div>
@@ -70,54 +78,22 @@ export function PublicLayout({ children, settings: propSettings }: Props) {
             </NavLink>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center shrink-0">
             <Link
               to={user ? '/dasbor' : '/login'}
-              className="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#08174A] bg-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-[#08174A] hover:bg-[#08174A] hover:text-white transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#08174A] bg-white px-3.5 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#08174A] hover:bg-[#08174A] hover:text-white transition"
             >
               <span>{user ? 'Buka Dasbor' : 'Masuk / Daftar'}</span>
             </Link>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-xl border border-[#08174A]/30 text-[#08174A]"
-              aria-label="Menu"
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
           </div>
         </div>
-
-        {/* Mobile Dropdown Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 text-sm font-semibold text-[#08174A]">
-            <a href="/#layanan" onClick={() => setMobileMenuOpen(false)} className="block py-1.5">
-              Layanan
-            </a>
-            <a href="/#verifikasi" onClick={() => setMobileMenuOpen(false)} className="block py-1.5">
-              Verifikasi QR
-            </a>
-            <a href="/#transparansi" onClick={() => setMobileMenuOpen(false)} className="block py-1.5">
-              Transparansi
-            </a>
-            <Link to="/pengumuman" onClick={() => setMobileMenuOpen(false)} className="block py-1.5">
-              Pengumuman
-            </Link>
-            <Link to="/pengurus" onClick={() => setMobileMenuOpen(false)} className="block py-1.5">
-              Pengurus
-            </Link>
-            <Link to="/galeri" onClick={() => setMobileMenuOpen(false)} className="block py-1.5">
-              Galeri Warga
-            </Link>
-          </div>
-        )}
       </header>
 
       <div className="flex-1">{children}</div>
 
       {/* Shared Portal Publik Footer */}
-      <footer id="kontak" className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        <div className="rounded-t-3xl bg-[#08174A] text-white p-8 lg:p-12">
+      <footer id="kontak" className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 pb-24 lg:pb-0">
+        <div className="rounded-t-3xl bg-[#08174A] text-white p-6 sm:p-8 lg:p-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div className="space-y-3">
               <div className="flex items-center gap-2.5">
@@ -193,6 +169,36 @@ export function PublicLayout({ children, settings: propSettings }: Props) {
           </div>
         </div>
       </footer>
+
+      {/* Floating Glass Mobile Bottom Navigation */}
+      <nav
+        aria-label="Navigasi Portal Mobile"
+        className="lg:hidden fixed bottom-3.5 inset-x-3 z-50 mx-auto max-w-md rounded-2xl bg-white/75 backdrop-blur-xl border border-white/80 shadow-[0_8px_32px_rgba(8,23,74,0.18)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
+      >
+        <NavLink to="/" end className={({ isActive }) => floatingItemCls(isActive)}>
+          <Home className="h-4 w-4" />
+          <span>Beranda</span>
+        </NavLink>
+        <NavLink to="/pengumuman" className={({ isActive }) => floatingItemCls(isActive)}>
+          <Megaphone className="h-4 w-4" />
+          <span>Warta</span>
+        </NavLink>
+        <NavLink to="/galeri" className={({ isActive }) => floatingItemCls(isActive)}>
+          <Camera className="h-4 w-4" />
+          <span>Galeri</span>
+        </NavLink>
+        <NavLink to="/pengurus" className={({ isActive }) => floatingItemCls(isActive)}>
+          <Users className="h-4 w-4" />
+          <span>Pengurus</span>
+        </NavLink>
+        <a
+          href="/#verifikasi"
+          className={floatingItemCls(location.pathname === '/' && location.hash === '#verifikasi')}
+        >
+          <QrCode className="h-4 w-4" />
+          <span>Cek QR</span>
+        </a>
+      </nav>
     </div>
   );
 }

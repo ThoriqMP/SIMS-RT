@@ -47,11 +47,11 @@ export function PengurusPage() {
 
   return (
     <PublicLayout settings={settings}>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 space-y-10">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14 space-y-6 sm:space-y-10">
         {/* Heading matching editorial pattern */}
-        <div className="flex flex-col md:flex-row md:items-center gap-5">
-          <h1 className="inline-flex items-center gap-2 rounded-lg bg-[#A6D4FF] px-3.5 py-1.5 text-2xl sm:text-3xl font-extrabold text-[#08174A] w-fit">
-            <Users className="h-6 w-6" /> Struktur Pengurus
+        <div className="flex flex-col md:flex-row md:items-center gap-3 sm:gap-5">
+          <h1 className="inline-flex items-center gap-2 rounded-lg bg-[#A6D4FF] px-3 py-1 sm:px-3.5 sm:py-1.5 text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#08174A] w-fit">
+            <Users className="h-5 w-5 sm:h-6 sm:w-6" /> Struktur Pengurus
           </h1>
           <p className="text-sm text-slate-600 max-w-2xl">
             Susunan pengurus {settings?.nama_rt || 'RT 003 WAHANA CIKARANG'} masa bakti{' '}

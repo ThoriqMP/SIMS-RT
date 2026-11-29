@@ -76,11 +76,11 @@ export function PengumumanPage() {
 
   return (
     <PublicLayout>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14 space-y-6 sm:space-y-8">
         {/* Editorial Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="flex flex-col md:flex-row md:items-center gap-5">
-            <h1 className="inline-block rounded-lg bg-[#A6D4FF] px-3.5 py-1.5 text-2xl sm:text-3xl font-extrabold text-[#08174A] w-fit">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+          <div className="flex flex-col md:flex-row md:items-center gap-3 sm:gap-5">
+            <h1 className="inline-block rounded-lg bg-[#A6D4FF] px-3 py-1 sm:px-3.5 sm:py-1.5 text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#08174A] w-fit">
               Pengumuman &amp; Warta
             </h1>
             <p className="text-sm text-slate-600 max-w-xl">
