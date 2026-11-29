@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
@@ -23,7 +23,8 @@ import { BrandLogo } from './BrandLogo';
 
 export function Layout() {
   const { user, settings, logout } = useAuth();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [panicOpen, setPanicOpen] = useState(false);
   const [alerts, setAlerts] = useState<EmergencyAlert[]>([]);
   const [pendingUsers, setPendingUsers] = useState(0);
@@ -141,79 +142,15 @@ export function Layout() {
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden flex">
-          <div className="fixed inset-0 bg-slate-900/50" onClick={() => setSidebarOpen(false)} />
-          <div className="relative w-72 max-w-full bg-white h-full flex flex-col z-50 shadow-xl">
-            <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <BrandLogo size="sm" />
-                <div>
-                  <div className="font-extrabold text-[#08174A]">SIM-RT</div>
-                  <div className="text-xs text-slate-500">{settings?.nama_rt}</div>
-                </div>
-              </div>
-              <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
-              {navItems.map((item) => renderNavLink(item, () => setSidebarOpen(false)))}
-              <div className="pt-3 mt-3 border-t border-slate-100 space-y-1">
-                <div className="px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Portal Publik
-                </div>
-                <Link
-                  to="/galeri"
-                  onClick={() => setSidebarOpen(false)}
-                  className="block rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-[#EFF5FF] hover:text-[#08174A]"
-                >
-                  Galeri Warga
-                </Link>
-                <Link
-                  to="/pengurus"
-                  onClick={() => setSidebarOpen(false)}
-                  className="block rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-[#EFF5FF] hover:text-[#08174A]"
-                >
-                  Pengurus RT
-                </Link>
-                <Link
-                  to="/"
-                  onClick={() => setSidebarOpen(false)}
-                  className="block rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-[#EFF5FF] hover:text-[#08174A]"
-                >
-                  Beranda Publik
-                </Link>
-              </div>
-            </nav>
-            <div className="p-4 border-t border-slate-200">
-              <div className="text-xs font-bold text-[#1931C4]">{roleLabel(user?.role || '')}</div>
-              <div className="text-sm font-bold text-slate-900">{user?.nama}</div>
-              <button
-                onClick={logout}
-                className="mt-3 w-full flex items-center justify-center gap-2 rounded-xl border border-slate-300 py-2 text-sm font-semibold text-slate-700"
-              >
-                <LogOut className="h-4 w-4" /> Keluar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0 w-full">
         {/* Top Mobile/Context Header */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
-              aria-label="Buka Menu"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="lg:hidden font-extrabold text-slate-900">SIM-RT</div>
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-8 h-14 lg:h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <Link to="/dasbor" className="lg:hidden flex items-center gap-2">
+              <BrandLogo size="sm" />
+              <div className="font-extrabold text-[#08174A]">SIM-RT</div>
+            </Link>
             <div className="hidden lg:block text-sm text-slate-600">
               <span className="font-semibold text-slate-900">{settings?.nama_rt || 'RT 003 WAHANA CIKARANG'}</span>
               <span className="mx-2 text-slate-300">•</span>
@@ -288,17 +225,125 @@ export function Layout() {
         </main>
       </div>
 
+      {/* Mobile Pop-up Menu (Blurred Backdrop) */}
+      {moreMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden bg-[#08174A]/35 backdrop-blur-md flex items-end justify-center p-4 pb-24"
+          onClick={() => setMoreMenuOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[360px] rounded-3xl bg-white/90 backdrop-blur-2xl border border-white shadow-2xl p-4 space-y-3.5"
+          >
+            <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#1931C4]">
+                  {roleLabel(user?.role || '')}
+                </div>
+                <div className="text-sm font-extrabold text-[#08174A] truncate">{user?.nama}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMoreMenuOpen(false)}
+                className="p-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"
+                aria-label="Tutup Menu"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { to: '/kependudukan', label: 'Kependudukan', icon: Users },
+                ...(canManageUsers
+                  ? [{ to: '/pengguna', label: 'Pengguna', icon: UserCog, badge: pendingUsers }]
+                  : []),
+                { to: '/inventaris', label: 'Inventaris', icon: Boxes },
+                { to: '/laporan', label: 'Laporan', icon: BarChart3 },
+                { to: '/profil', label: 'Data Diri', icon: UserCircle },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMoreMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-xs font-bold transition ${
+                        isActive
+                          ? 'bg-[#1931C4] text-white shadow-xs'
+                          : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#EFF5FF]'
+                      }`
+                    }
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {'badge' in item && item.badge !== undefined && item.badge > 0 && (
+                      <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-[#08174A]">
+                        {item.badge}
+                      </span>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </div>
+
+            <div className="pt-2 border-t border-slate-200/70">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                Portal Publik
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 text-center">
+                <Link
+                  to="/galeri"
+                  onClick={() => setMoreMenuOpen(false)}
+                  className="rounded-xl bg-slate-100/80 py-2 px-1 text-[11px] font-semibold text-[#08174A]"
+                >
+                  Galeri
+                </Link>
+                <Link
+                  to="/pengurus"
+                  onClick={() => setMoreMenuOpen(false)}
+                  className="rounded-xl bg-slate-100/80 py-2 px-1 text-[11px] font-semibold text-[#08174A]"
+                >
+                  Pengurus
+                </Link>
+                <Link
+                  to="/"
+                  onClick={() => setMoreMenuOpen(false)}
+                  className="rounded-xl bg-slate-100/80 py-2 px-1 text-[11px] font-semibold text-[#08174A]"
+                >
+                  Beranda
+                </Link>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMoreMenuOpen(false);
+                logout();
+              }}
+              className="w-full flex items-center justify-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Floating Glass Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi Dasbor Mobile"
-        className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-[360px] rounded-full bg-white/85 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 shadow-[0_12px_32px_-4px_rgba(8,23,74,0.22)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
+        className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[360px] rounded-full bg-white/85 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 shadow-[0_12px_32px_-4px_rgba(8,23,74,0.22)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
       >
         {[
           { to: '/dasbor', label: 'Dasbor', icon: Home },
           { to: '/surat', label: 'Surat', icon: FileText },
           { to: '/keuangan', label: 'Kas', icon: Wallet },
           { to: '/pengaduan', label: 'Aduan', icon: MessageSquareWarning },
-          { to: '/profil', label: 'Profil', icon: UserCircle },
         ].map((item) => {
           const Icon = item.icon;
           return (
@@ -306,6 +351,7 @@ export function Layout() {
               key={item.to}
               to={item.to}
               end={item.to === '/dasbor'}
+              onClick={() => setMoreMenuOpen(false)}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 px-1 text-[10px] font-bold leading-tight transition ${
                   isActive
@@ -319,6 +365,23 @@ export function Layout() {
             </NavLink>
           );
         })}
+
+        <button
+          type="button"
+          onClick={() => setMoreMenuOpen((v) => !v)}
+          className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 px-1 text-[10px] font-bold leading-tight transition ${
+            moreMenuOpen ||
+            ['/kependudukan', '/pengguna', '/inventaris', '/laporan', '/profil'].includes(location.pathname)
+              ? 'bg-[#08174A] text-white shadow-sm'
+              : 'text-[#08174A]/75 hover:bg-[#08174A]/5 hover:text-[#08174A]'
+          }`}
+        >
+          {moreMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          <span>Menu</span>
+          {pendingUsers > 0 && !moreMenuOpen && (
+            <span className="absolute top-1 right-2.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-white" />
+          )}
+        </button>
       </nav>
 
       <PanicModal open={panicOpen} onClose={() => setPanicOpen(false)} onSuccess={fetchAlerts} />
