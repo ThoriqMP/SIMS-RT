@@ -1,9 +1,14 @@
+import crypto from 'node:crypto';
 import { Request, Response, NextFunction, RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
 import { AuthUser, UserRole } from '../types';
 import { getDb } from '../db/database';
+import { decryptJson, encryptJson } from '../services/crypto';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'simrt-secret-key-2026-dev';
+const JWT_ISSUER = 'sim-rt-api';
+const JWT_AUDIENCE = 'sim-rt-client';
+const JWT_AAD = 'simrt-jwt-v1';
 
 export interface AuthRequest extends Request {
   user?: AuthUser;
@@ -17,8 +22,16 @@ export function asyncHandler(
   };
 }
 
+interface EncryptedJwtClaims {
+  id: number;
+  role: UserRole;
+  kk_id: number | null;
+  warga_id: number | null;
+  nama: string;
+}
+
 export function signToken(user: AuthUser): string {
-  return jwt.sign(
+  const enc = encryptJson<EncryptedJwtClaims>(
     {
       id: user.id,
       role: user.role,
@@ -26,8 +39,22 @@ export function signToken(user: AuthUser): string {
       warga_id: user.warga_id,
       nama: user.nama,
     },
+    JWT_AAD
+  );
+
+  return jwt.sign(
+    {
+      id: user.id,
+      enc,
+    },
     JWT_SECRET,
-    { expiresIn: '7d' }
+    {
+      algorithm: 'HS256',
+      expiresIn: '7d',
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+      jwtid: crypto.randomUUID(),
+    }
   );
 }
 
@@ -42,7 +69,23 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
   }
 
   try {
-    const payload = jwt.verify(rawToken, JWT_SECRET) as { id: number };
+    const payload = jwt.verify(rawToken, JWT_SECRET, {
+      algorithms: ['HS256'],
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+    }) as { id: number; enc?: string };
+
+    if (!payload.enc) {
+      res.status(401).json({ error: 'Format token tidak memenuhi standar keamanan.' });
+      return;
+    }
+
+    const claims = decryptJson<EncryptedJwtClaims>(payload.enc, JWT_AAD);
+    if (claims.id !== payload.id) {
+      res.status(401).json({ error: 'Integritas token tidak valid.' });
+      return;
+    }
+
     const db = getDb();
     const user = await db.get<AuthUser & { is_active: number; approval_status?: string }>(
       'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, foto_url, is_active, approval_status FROM users WHERE id = ?',

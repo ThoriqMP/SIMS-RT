@@ -36,6 +36,7 @@ export function setToken(token: string | null): void {
 export async function apiFetch<T = any>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
   const headers = new Headers(options.headers || {});
+  headers.set('X-SIMRT-Client', 'simrt-web-1.1');
 
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);

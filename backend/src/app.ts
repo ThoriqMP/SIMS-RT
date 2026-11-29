@@ -4,6 +4,7 @@ import { getDb } from './db/database';
 import { initSchema } from './db/schema';
 import { seedDatabase } from './db/seed';
 import { getUploadsDir } from './middleware/upload';
+import { securityResponseHeaders, validateRequestHeaders } from './middleware/security';
 import authRoutes from './routes/auth';
 import kependudukanRoutes from './routes/kependudukan';
 import suratRoutes from './routes/surat';
@@ -33,12 +34,29 @@ export function createApp() {
   };
 
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(cors());
+  app.use(securityResponseHeaders);
+  app.use(
+    cors({
+      origin: true,
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'X-Requested-With',
+        'X-SIMRT-Client',
+        'X-Request-Id',
+      ],
+    })
+  );
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true }));
 
   app.use('/uploads', express.static(getUploadsDir()));
+
+  app.use('/api', validateRequestHeaders);
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', service: 'SIM-RT API', version: '1.1.0' });
