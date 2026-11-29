@@ -62,12 +62,18 @@ export const ALLOWED_REQUEST_HEADERS = new Set([
   'cf-ray',
   'cf-ipcountry',
   'cf-visitor',
+  'true-client-ip',
   'x-matched-path',
   'x-invoke-path',
   'x-invoke-query',
   'x-invoke-output',
+  'x-invocation-id',
   'x-middleware-invoke',
   'x-now-trace',
+  'x-amzn-trace-id',
+  'traceparent',
+  'tracestate',
+  'baggage',
   // SIM-RT custom application headers
   'x-simrt-client',
   'x-request-id',
@@ -78,8 +84,10 @@ function isRecognizedHeader(name: string): boolean {
   if (ALLOWED_REQUEST_HEADERS.has(lower)) return true;
   // Standard browser Fetch Metadata & Client Hints (sec-fetch-*, sec-ch-*, sec-gpc)
   if (lower.startsWith('sec-')) return true;
-  // Platform-injected Vercel edge headers
-  if (lower.startsWith('x-vercel-')) return true;
+  // Platform-injected Vercel edge/serverless headers
+  if (lower.startsWith('x-vercel-') || lower.startsWith('x-now-') || lower.startsWith('x-invocation-')) {
+    return true;
+  }
   return false;
 }
 

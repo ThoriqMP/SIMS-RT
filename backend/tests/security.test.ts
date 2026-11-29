@@ -78,12 +78,13 @@ test('HMAC-SHA256 blind index is deterministic and case-insensitive', () => {
 
 test('validateRequestHeaders allows known headers and blocks unrecognized or dangerous headers', () => {
   const ok = runHeaderMiddleware({
-    host: 'localhost:5173',
+    host: 'sims-rt.vercel.app',
     authorization: 'Bearer token123',
     'content-type': 'application/json',
     'x-simrt-client': 'simrt-web-1.1',
     'sec-fetch-site': 'same-origin',
     'x-vercel-id': 'sin1::abc',
+    'x-invocation-id': 'inv-12345',
   });
   assert.equal(ok.calledNext, true);
   assert.equal(ok.statusCode, 200);
