@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
+  Camera,
   CheckCircle2,
   ChevronRight,
   FileText,
@@ -14,6 +15,7 @@ import {
   ShieldCheck,
   Users,
   Wallet,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, roleLabel } from '../lib/api';
@@ -46,6 +48,57 @@ export function ProfilPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [pendingFotoFile, setPendingFotoFile] = useState<File | null>(null);
+  const [previewFotoUrl, setPreviewFotoUrl] = useState<string>('');
+  const [uploadingFoto, setUploadingFoto] = useState(false);
+
+  const isOfficer = Boolean(user && ['KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role));
+
+  useEffect(() => {
+    return () => {
+      if (previewFotoUrl) URL.revokeObjectURL(previewFotoUrl);
+    };
+  }, [previewFotoUrl]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (previewFotoUrl) URL.revokeObjectURL(previewFotoUrl);
+    setPendingFotoFile(file);
+    setPreviewFotoUrl(URL.createObjectURL(file));
+    setError('');
+    setSuccess('');
+  };
+
+  const closeFotoPreview = () => {
+    if (previewFotoUrl) URL.revokeObjectURL(previewFotoUrl);
+    setPendingFotoFile(null);
+    setPreviewFotoUrl('');
+  };
+
+  const handleUploadFoto = async () => {
+    if (!pendingFotoFile) return;
+    setUploadingFoto(true);
+    setError('');
+    try {
+      const form = new FormData();
+      form.append('foto', pendingFotoFile);
+      const res = await apiFetch<{ message?: string }>('/auth/profile/foto', {
+        method: 'POST',
+        body: form,
+      });
+      await refreshProfile();
+      closeFotoPreview();
+      setSuccess(res.message || 'Foto profil berhasil diperbarui.');
+    } catch (err: any) {
+      setError(err.message || 'Gagal mengunggah foto profil.');
+    } finally {
+      setUploadingFoto(false);
+    }
+  };
 
   const syncFormFromAuth = () => {
     if (user) {
@@ -177,14 +230,25 @@ export function ProfilPage() {
         {/* White Curved Sheet + Overlapping Avatar */}
         <div className="bg-white rounded-t-[28px] -mt-7 px-4 pb-6">
           <div className="flex flex-col items-center text-center">
-            <div className="relative -mt-10 h-20 w-20 rounded-full bg-[#08174A] text-[#A6D4FF] border-4 border-white shadow-md flex items-center justify-center text-xl font-extrabold">
-              {getInitials(user?.nama)}
-              {mobileEditing && (
-                <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full bg-[#1931C4] text-white border-2 border-white flex items-center justify-center">
-                  <Pencil className="h-3 w-3" />
-                </span>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="relative -mt-10 h-20 w-20 rounded-full bg-[#08174A] text-[#A6D4FF] border-4 border-white shadow-md flex items-center justify-center text-xl font-extrabold overflow-visible group"
+              title="Ubah Foto Profil"
+            >
+              {user?.foto_url ? (
+                <img
+                  src={user.foto_url}
+                  alt={user.nama}
+                  className="h-full w-full rounded-full object-cover"
+                />
+              ) : (
+                <span>{getInitials(user?.nama)}</span>
               )}
-            </div>
+              <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full bg-[#1931C4] text-white border-2 border-white flex items-center justify-center shadow-xs">
+                <Camera className="h-3 w-3" />
+              </span>
+            </button>
             <h2 className="mt-2.5 text-lg font-extrabold text-[#08174A]">{user?.nama}</h2>
             <p className="text-xs text-slate-500">
               {roleLabel(user?.role || '')} • {user?.no_wa || user?.nik}
@@ -454,10 +518,33 @@ export function ProfilPage() {
               </span>
             </div>
             <div className="px-5 pb-6 -mt-10 flex flex-col items-center text-center">
-              <div className="h-20 w-20 rounded-full bg-[#08174A] text-[#A6D4FF] border-4 border-white shadow-md flex items-center justify-center text-xl font-extrabold">
-                {getInitials(user?.nama)}
-              </div>
-              <h2 className="mt-3 text-lg font-extrabold text-[#08174A]">{user?.nama}</h2>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="relative h-20 w-20 rounded-full bg-[#08174A] text-[#A6D4FF] border-4 border-white shadow-md flex items-center justify-center text-xl font-extrabold group"
+                title="Klik untuk ubah foto profil & lihat preview"
+              >
+                {user?.foto_url ? (
+                  <img
+                    src={user.foto_url}
+                    alt={user.nama}
+                    className="h-full w-full rounded-full object-cover"
+                  />
+                ) : (
+                  <span>{getInitials(user?.nama)}</span>
+                )}
+                <span className="absolute bottom-0 right-0 h-7 w-7 rounded-full bg-[#1931C4] text-white border-2 border-white flex items-center justify-center shadow-xs group-hover:scale-105 transition">
+                  <Camera className="h-3.5 w-3.5" />
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="mt-2 text-xs font-bold text-[#1931C4] hover:underline"
+              >
+                Ubah Foto Profil
+              </button>
+              <h2 className="mt-2 text-lg font-extrabold text-[#08174A]">{user?.nama}</h2>
               <p className="text-xs text-slate-500">{user?.no_wa || user?.nik}</p>
 
               <div className="w-full mt-5 rounded-2xl bg-[#F8FAFF] border border-slate-200/80 p-4 text-left space-y-2">
@@ -656,6 +743,137 @@ export function ProfilPage() {
           </form>
         </div>
       </div>
+
+      {/* Hidden File Input for Profile Photo */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        className="hidden"
+      />
+
+      {/* Live Multi-Context Preview Modal Before Saving Profile Photo */}
+      {previewFotoUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-[#08174A]/55 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={closeFotoPreview}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+          >
+            <div className="px-5 py-4 bg-[#08174A] text-white flex items-center justify-between">
+              <div>
+                <h3 className="text-sm sm:text-base font-extrabold">Pratinjau Foto Profil di Website</h3>
+                <p className="text-[11px] text-[#A6D4FF]">
+                  Lihat tampilan foto Anda sebelum disimpan ke sistem
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeFotoPreview}
+                className="p-1.5 rounded-full bg-white/10 hover:bg-white/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 overflow-y-auto">
+              {/* Preview 1: Header & Pop-up Menu */}
+              <div className="rounded-2xl bg-[#F8FAFF] border border-slate-200 p-3.5 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  1. Tampilan di Header &amp; Pill Akun
+                </div>
+                <div className="bg-white rounded-xl border border-slate-200 px-3 py-2 flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-[#08174A]">SIM-RT</span>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#A6D4FF]/50 border border-[#6C8EFF]/50 px-2.5 py-1 text-xs font-semibold text-[#08174A]">
+                    <img
+                      src={previewFotoUrl}
+                      alt="Preview Header"
+                      className="h-5 w-5 rounded-full object-cover border border-white"
+                    />
+                    <span className="truncate max-w-[160px]">
+                      {user?.nama} ({roleLabel(user?.role || '')})
+                    </span>
+                  </span>
+                </div>
+              </div>
+
+              {/* Preview 2: Profil & Sidebar */}
+              <div className="rounded-2xl bg-[#F8FAFF] border border-slate-200 p-3.5 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  2. Tampilan di Halaman Profil &amp; Sidebar
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+                  <div className="h-10 bg-[#1931C4]" />
+                  <div className="px-4 pb-3 -mt-6 flex items-center gap-3">
+                    <img
+                      src={previewFotoUrl}
+                      alt="Preview Profil"
+                      className="h-14 w-14 rounded-full object-cover border-4 border-white shadow-sm shrink-0"
+                    />
+                    <div className="pt-5 min-w-0">
+                      <div className="text-sm font-extrabold text-[#08174A] truncate">{user?.nama}</div>
+                      <div className="text-[11px] text-slate-500">{roleLabel(user?.role || '')}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Preview 3: Struktur Pengurus (untuk Ketua/Sekretaris/Bendahara) */}
+              {isOfficer && (
+                <div className="rounded-2xl bg-[#F8FAFF] border border-slate-200 p-3.5 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    3. Tampilan di Halaman Publik Pengurus RT
+                  </div>
+                  <div className="rounded-2xl bg-[#08174A] p-4 flex items-center gap-3.5 text-white">
+                    <img
+                      src={previewFotoUrl}
+                      alt="Preview Pengurus"
+                      className="h-16 w-16 rounded-full object-cover border-[3px] border-[#A6D4FF] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#A6D4FF]">
+                        {roleLabel(user?.role || '')}
+                      </div>
+                      <div className="text-sm font-extrabold truncate">{user?.nama}</div>
+                      <div className="text-[11px] text-slate-300">Otomatis tersinkron ke halaman Pengurus RT</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#08174A] hover:bg-slate-100"
+              >
+                Pilih Foto Lain
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={closeFotoPreview}
+                  className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-600"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={uploadingFoto}
+                  onClick={handleUploadFoto}
+                  className="rounded-full bg-[#1931C4] px-5 py-2 text-xs font-bold text-white hover:bg-[#08174A] disabled:opacity-50"
+                >
+                  {uploadingFoto ? 'Mengunggah...' : 'Simpan Foto Profil'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

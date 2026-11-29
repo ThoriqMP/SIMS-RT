@@ -65,6 +65,7 @@ export async function initSchema(db: DbClient): Promise<void> {
         nama TEXT NOT NULL,
         password_hash TEXT NOT NULL,
         role TEXT NOT NULL CHECK (role IN ('WARGA', 'SEKRETARIS', 'KETUA_RT', 'BENDAHARA', 'RW')) DEFAULT 'WARGA',
+        foto_url TEXT DEFAULT '',
         is_active INTEGER NOT NULL DEFAULT 1,
         approval_status TEXT NOT NULL CHECK (approval_status IN ('PENDING', 'APPROVED', 'REJECTED')) DEFAULT 'APPROVED',
         review_note TEXT DEFAULT '',
@@ -245,6 +246,7 @@ export async function initSchema(db: DbClient): Promise<void> {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS review_note TEXT DEFAULT '';
       ALTER TABLE users ADD COLUMN IF NOT EXISTS reviewed_by INTEGER;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS reviewed_at TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS foto_url TEXT DEFAULT '';
     `);
     return;
   }
@@ -314,6 +316,7 @@ export async function initSchema(db: DbClient): Promise<void> {
       nama TEXT NOT NULL,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL CHECK (role IN ('WARGA', 'SEKRETARIS', 'KETUA_RT', 'BENDAHARA', 'RW')) DEFAULT 'WARGA',
+      foto_url TEXT DEFAULT '',
       is_active INTEGER NOT NULL DEFAULT 1,
       approval_status TEXT NOT NULL CHECK (approval_status IN ('PENDING', 'APPROVED', 'REJECTED')) DEFAULT 'APPROVED',
       review_note TEXT DEFAULT '',
@@ -534,5 +537,8 @@ export async function initSchema(db: DbClient): Promise<void> {
   }
   if (!userColNames.has('reviewed_at')) {
     await db.exec('ALTER TABLE users ADD COLUMN reviewed_at TEXT');
+  }
+  if (!userColNames.has('foto_url')) {
+    await db.exec("ALTER TABLE users ADD COLUMN foto_url TEXT DEFAULT ''");
   }
 }

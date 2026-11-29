@@ -9,6 +9,7 @@ export interface User {
   no_wa: string | null;
   nama: string;
   role: UserRole;
+  foto_url?: string;
   approval_status?: ApprovalStatus;
 }
 

@@ -45,7 +45,7 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
     const payload = jwt.verify(rawToken, JWT_SECRET) as { id: number };
     const db = getDb();
     const user = await db.get<AuthUser & { is_active: number; approval_status?: string }>(
-      'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, is_active, approval_status FROM users WHERE id = ?',
+      'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, foto_url, is_active, approval_status FROM users WHERE id = ?',
       payload.id
     );
 
@@ -62,6 +62,7 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
       no_wa: user.no_wa,
       nama: user.nama,
       role: user.role,
+      foto_url: user.foto_url || '',
     };
     next();
   } catch {

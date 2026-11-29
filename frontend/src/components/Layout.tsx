@@ -126,11 +126,28 @@ export function Layout() {
           </button>
 
           <div className="rounded-xl bg-[#F4F7FF] border border-[#A6D4FF] p-3">
-            <div className="text-xs font-bold text-[#1931C4] uppercase tracking-wider">
-              {roleLabel(user?.role || '')}
-            </div>
-            <div className="text-sm font-bold text-[#08174A] truncate mt-0.5">{user?.nama}</div>
-            <div className="text-xs text-slate-500 truncate">{user?.no_wa || user?.nik}</div>
+            <Link to="/profil" className="flex items-center gap-2.5 group">
+              {user?.foto_url ? (
+                <img
+                  src={user.foto_url}
+                  alt={user.nama}
+                  className="h-9 w-9 rounded-full object-cover border-2 border-white shadow-xs shrink-0"
+                />
+              ) : (
+                <span className="h-9 w-9 rounded-full bg-[#08174A] text-[#A6D4FF] flex items-center justify-center text-xs font-extrabold shrink-0">
+                  {(user?.nama || 'RT').slice(0, 2).toUpperCase()}
+                </span>
+              )}
+              <div className="min-w-0">
+                <div className="text-[10px] font-bold text-[#1931C4] uppercase tracking-wider">
+                  {roleLabel(user?.role || '')}
+                </div>
+                <div className="text-sm font-bold text-[#08174A] truncate group-hover:text-[#1931C4]">
+                  {user?.nama}
+                </div>
+                <div className="text-[11px] text-slate-500 truncate">{user?.no_wa || user?.nik}</div>
+              </div>
+            </Link>
             <button
               onClick={logout}
               className="mt-2.5 w-full flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#08174A] hover:bg-slate-100"
@@ -186,10 +203,18 @@ export function Layout() {
             </button>
             <Link
               to="/profil"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#A6D4FF]/50 border border-[#6C8EFF]/50 px-3 py-1 text-xs font-semibold text-[#08174A] hover:bg-[#A6D4FF]/80 transition"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#A6D4FF]/50 border border-[#6C8EFF]/50 px-2.5 py-1 text-xs font-semibold text-[#08174A] hover:bg-[#A6D4FF]/80 transition"
               title="Ubah Data Diri"
             >
-              <UserCircle className="h-3.5 w-3.5" />
+              {user?.foto_url ? (
+                <img
+                  src={user.foto_url}
+                  alt={user.nama}
+                  className="h-5 w-5 rounded-full object-cover border border-white"
+                />
+              ) : (
+                <UserCircle className="h-4 w-4" />
+              )}
               <span>
                 {user?.nama} ({roleLabel(user?.role || '')})
               </span>
@@ -236,12 +261,29 @@ export function Layout() {
             className="w-full max-w-[360px] rounded-3xl bg-white/90 backdrop-blur-2xl border border-white shadow-2xl p-4 space-y-3.5"
           >
             <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#1931C4]">
-                  {roleLabel(user?.role || '')}
+              <Link
+                to="/profil"
+                onClick={() => setMoreMenuOpen(false)}
+                className="flex items-center gap-2.5 min-w-0"
+              >
+                {user?.foto_url ? (
+                  <img
+                    src={user.foto_url}
+                    alt={user.nama}
+                    className="h-9 w-9 rounded-full object-cover border-2 border-[#A6D4FF] shrink-0"
+                  />
+                ) : (
+                  <span className="h-9 w-9 rounded-full bg-[#08174A] text-[#A6D4FF] flex items-center justify-center text-xs font-extrabold shrink-0">
+                    {(user?.nama || 'RT').slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#1931C4]">
+                    {roleLabel(user?.role || '')}
+                  </div>
+                  <div className="text-sm font-extrabold text-[#08174A] truncate">{user?.nama}</div>
                 </div>
-                <div className="text-sm font-extrabold text-[#08174A] truncate">{user?.nama}</div>
-              </div>
+              </Link>
               <button
                 type="button"
                 onClick={() => setMoreMenuOpen(false)}

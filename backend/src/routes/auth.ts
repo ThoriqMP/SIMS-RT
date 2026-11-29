@@ -57,7 +57,7 @@ router.post(
     const userRow = await db.get<
       AuthUser & { password_hash: string; is_active: number; approval_status?: ApprovalStatus; review_note?: string }
     >(
-      `SELECT id, warga_id, kk_id, nik, no_wa, nama, password_hash, role, is_active, approval_status, review_note
+      `SELECT id, warga_id, kk_id, nik, no_wa, nama, password_hash, role, foto_url, is_active, approval_status, review_note
        FROM users
        WHERE nik = ? OR no_wa = ?`,
       cleanId,
@@ -101,6 +101,7 @@ router.post(
       no_wa: userRow.no_wa,
       nama: userRow.nama,
       role: userRow.role,
+      foto_url: userRow.foto_url || '',
       approval_status: userRow.approval_status || 'APPROVED',
     };
 
@@ -388,13 +389,53 @@ router.put(
     }
 
     const updatedUser = await db.get<AuthUser>(
-      'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, approval_status FROM users WHERE id = ?',
+      'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, foto_url, approval_status FROM users WHERE id = ?',
       userId
     );
     const warga = updatedUser?.warga_id ? await db.get('SELECT * FROM warga WHERE id = ?', updatedUser.warga_id) : null;
     const kk = updatedUser?.kk_id ? await db.get('SELECT * FROM kartu_keluarga WHERE id = ?', updatedUser.kk_id) : null;
 
     res.json({ user: updatedUser, warga, kk, message: 'Data diri berhasil diperbarui.' });
+  })
+);
+
+// Unggah / Ubah Foto Profil Pengguna
+router.post(
+  '/profile/foto',
+  requireAuth,
+  upload.single('foto'),
+  asyncHandler(async (req: AuthRequest, res) => {
+    if (!req.file) {
+      res.status(400).json({ error: 'File foto profil wajib dipilih.' });
+      return;
+    }
+
+    const fotoUrl = await saveUploadedFile(req.file);
+    const db = getDb();
+    const userId = req.user!.id;
+
+    await db.run('UPDATE users SET foto_url = ? WHERE id = ?', fotoUrl, userId);
+
+    // Sinkronkan juga ke foto struktur pengurus jika akun ini Ketua/Sekretaris/Bendahara
+    const rolePhotoCol =
+      req.user!.role === 'KETUA_RT'
+        ? 'ketua_foto_url'
+        : req.user!.role === 'SEKRETARIS'
+          ? 'sekretaris_foto_url'
+          : req.user!.role === 'BENDAHARA'
+            ? 'bendahara_foto_url'
+            : null;
+    if (rolePhotoCol) {
+      await db.run(`UPDATE rt_settings SET ${rolePhotoCol} = ? WHERE id = 1`, fotoUrl);
+    }
+
+    const updatedUser = await db.get<AuthUser>(
+      'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, foto_url, approval_status FROM users WHERE id = ?',
+      userId
+    );
+    const settings = await db.get('SELECT * FROM rt_settings WHERE id = 1');
+
+    res.json({ fotoUrl, user: updatedUser, settings, message: 'Foto profil berhasil diperbarui.' });
   })
 );
 
