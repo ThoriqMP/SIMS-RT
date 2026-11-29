@@ -217,29 +217,63 @@ export function KeuanganPage() {
             <div className="md:hidden grid grid-cols-2 gap-2.5">
               {tagihan.map((t) => {
                 const isExpanded = expandedTagihanId === t.id;
+                const isLunas = t.status === 'Lunas';
+                const isPending = t.status === 'Menunggu Verifikasi';
+
+                const cardSurface = isLunas
+                  ? 'bg-white border border-slate-200/80 shadow-2xs'
+                  : isPending
+                    ? 'bg-gradient-to-b from-amber-50/60 to-white border border-amber-300/90 shadow-xs'
+                    : 'bg-white border border-rose-200/80 shadow-2xs';
+
+                const badgeCls = isLunas
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+                  : isPending
+                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                    : 'bg-rose-50 text-rose-700 border border-rose-200/80';
+
+                const dotCls = isLunas
+                  ? 'bg-emerald-500'
+                  : isPending
+                    ? 'bg-amber-500 animate-pulse'
+                    : 'bg-rose-500';
+
                 return (
-                  <div key={t.id} className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs flex flex-col justify-between gap-2 min-w-0">
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1">
-                        <StatusBadge status={t.status} />
+                  <div
+                    key={t.id}
+                    className={`rounded-2xl p-3 flex flex-col justify-between h-full min-w-0 gap-2.5 ${cardSurface}`}
+                  >
+                    <div className="min-w-0 space-y-1.5">
+                      <div>
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}`} />
+                          <span className="truncate">{t.status}</span>
+                        </span>
                       </div>
-                      <div className="text-xs sm:text-sm font-semibold text-slate-900 truncate pt-0.5">
-                        {t.kepala_keluarga}
-                      </div>
-                      <div className="text-[11px] text-slate-500 truncate tabular-nums">
-                        {t.periode} • {t.alamat}
+
+                      <div>
+                        <div className="text-sm font-bold text-slate-900 line-clamp-1">{t.kepala_keluarga}</div>
+                        <div className="text-[11px] text-slate-500 truncate mt-0.5 tabular-nums">
+                          {t.periode} • {t.alamat}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                    <div className="mt-auto space-y-2 pt-2 border-t border-slate-100">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">
+                        <span
+                          className={`text-sm font-bold tabular-nums ${
+                            isLunas ? 'text-emerald-700' : 'text-slate-900'
+                          }`}
+                        >
                           {formatRupiah(t.total_tagihan)}
                         </span>
                         <button
                           type="button"
                           onClick={() => setExpandedTagihanId(isExpanded ? null : t.id)}
-                          className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-700 shrink-0"
+                          className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-medium inline-flex items-center gap-0.5 shrink-0 transition"
                         >
                           <span>Rincian</span>
                           {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
@@ -247,37 +281,65 @@ export function KeuanganPage() {
                       </div>
 
                       {isExpanded && (
-                        <div className="rounded-lg bg-slate-50 border border-slate-200/60 p-2 text-[10px] space-y-0.5 tabular-nums text-slate-600">
-                          <div className="flex justify-between"><span>Kas</span><strong>{formatRupiah(t.nominal_kas)}</strong></div>
-                          <div className="flex justify-between"><span>Sampah</span><strong>{formatRupiah(t.nominal_sampah)}</strong></div>
-                          <div className="flex justify-between"><span>Keamanan</span><strong>{formatRupiah(t.nominal_keamanan)}</strong></div>
+                        <div className="rounded-xl bg-slate-50 border border-slate-200/70 p-2 text-[11px] space-y-1 tabular-nums text-slate-600">
+                          <div className="flex justify-between">
+                            <span>Kas RT</span>
+                            <strong className="text-slate-900">{formatRupiah(t.nominal_kas)}</strong>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Sampah</span>
+                            <strong className="text-slate-900">{formatRupiah(t.nominal_sampah)}</strong>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Keamanan</span>
+                            <strong className="text-slate-900">{formatRupiah(t.nominal_keamanan)}</strong>
+                          </div>
+                          {t.bukti_bayar_url && (
+                            <a
+                              href={t.bukti_bayar_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block pt-1 text-center font-semibold text-blue-700 hover:underline"
+                            >
+                              Lihat Bukti Transfer
+                            </a>
+                          )}
                         </div>
                       )}
 
-                      {t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi' && (
-                        <button
-                          onClick={() => setPayTarget(t)}
-                          className="w-full h-8 rounded-lg bg-blue-800 text-[11px] font-semibold text-white inline-flex items-center justify-center gap-1"
-                        >
-                          <Upload className="h-3 w-3" /> Bayar
-                        </button>
-                      )}
-                      {isBendahara && t.status !== 'Lunas' && (
-                        <div className="grid grid-cols-2 gap-1">
+                      {!isLunas && !isPending && (
+                        <div className="space-y-1.5">
                           <button
-                            onClick={() => handleVerifyTagihan(t.id, 'lunas')}
-                            className="h-7 rounded-lg bg-emerald-600 text-[11px] font-semibold text-white"
+                            onClick={() => setPayTarget(t)}
+                            className="w-full h-9 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold shadow-xs inline-flex items-center justify-center gap-1.5 transition"
                           >
-                            Lunas
+                            <Upload className="h-3.5 w-3.5" /> Bayar
                           </button>
-                          {t.status === 'Menunggu Verifikasi' && (
+                          {isBendahara && (
                             <button
-                              onClick={() => handleVerifyTagihan(t.id, 'tolak')}
-                              className="h-7 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-700"
+                              onClick={() => handleVerifyTagihan(t.id, 'lunas')}
+                              className="w-full h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition"
                             >
-                              Tolak
+                              Tandai Lunas
                             </button>
                           )}
+                        </div>
+                      )}
+
+                      {isPending && isBendahara && (
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            onClick={() => handleVerifyTagihan(t.id, 'lunas')}
+                            className="h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                          >
+                            Terima
+                          </button>
+                          <button
+                            onClick={() => handleVerifyTagihan(t.id, 'tolak')}
+                            className="h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition"
+                          >
+                            Tolak
+                          </button>
                         </div>
                       )}
                     </div>
