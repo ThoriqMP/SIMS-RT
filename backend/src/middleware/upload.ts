@@ -4,7 +4,8 @@ import crypto from 'crypto';
 import multer from 'multer';
 
 export function getUploadsDir(): string {
-  const dir = process.env.UPLOADS_DIR || path.resolve(__dirname, '../../uploads');
+  const defaultDir = process.env.VERCEL ? '/tmp/uploads' : path.resolve(__dirname, '../../uploads');
+  const dir = process.env.UPLOADS_DIR || defaultDir;
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }

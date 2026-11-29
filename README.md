@@ -34,10 +34,22 @@ npm test
 
 | Peran | No. WhatsApp | Nama |
 | --- | --- | --- |
-| Ketua RT | `
-` | H. Budi Santoso |
+| Ketua RT | `081234567801` | H. Budi Santoso |
 | Sekretaris RT | `081234567802` | Rina Marlina |
 | Bendahara RT | `081234567803` | Ahmad Fauzi |
 | Warga (Tetap) | `081234567804` | Dedi Kurniawan |
 | Warga (Pra-Sejahtera) | `081234567805` | Siti Aminah |
 | Pengurus RW | `081234567809` | Drs. Hendra Wijaya |
+
+## Hosting / Deploy ke Vercel
+
+Proyek ini sudah dilengkapi [`vercel.json`](vercel.json) dan *serverless entrypoint* [`api/index.ts`](api/index.ts) dengan runtime **Node.js 24.x**.
+
+1. Import repositori GitHub di dashboard Vercel (Framework Preset: **Other** / otomatis membaca `vercel.json`).
+2. Tambahkan *Environment Variable* di Vercel **Settings → Environment Variables**:
+   - `JWT_SECRET`: string acak panjang untuk menandatangani token login.
+   - `PUBLIC_APP_URL` *(opsional)*: URL domain Vercel Anda (misal `https://sims-rt.vercel.app`) untuk tautan QR Code pada PDF.
+3. Klik **Deploy**.
+
+> [!NOTE]
+> Di Vercel Serverless, SQLite (`/tmp/simrt.db`) dan unggahan file (`/tmp/uploads`) bersifat sementara (*ephemeral* — data awal otomatis di-*seed* saat *cold start* dan perubahan dapat ter-reset saat kontainer restart). Untuk penggunaan produksi permanen jangka panjang, sambungkan ke database eksternal (seperti Turso/PostgreSQL) dan penyimpanan objek (*Vercel Blob* / *Cloudinary*).

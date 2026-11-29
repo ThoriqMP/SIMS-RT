@@ -9,6 +9,9 @@ export function getDbPath(): string {
   if (process.env.DB_PATH) {
     return process.env.DB_PATH;
   }
+  if (process.env.VERCEL) {
+    return '/tmp/simrt.db';
+  }
   const dataDir = path.resolve(__dirname, '../../data');
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
