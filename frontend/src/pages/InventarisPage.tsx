@@ -115,9 +115,13 @@ export function InventarisPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Inventaris &amp; Peminjaman Aset RT</h1>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+            {isOfficer ? 'Kelola Aset & Peminjaman Inventaris' : 'Pinjam Aset & Inventaris RT'}
+          </h1>
           <p className="text-xs sm:text-sm text-slate-500">
-            Katalog aset bersama dan pelacakan peminjaman dengan pembaruan stok tersedia secara otomatis.
+            {isOfficer
+              ? 'Kelola daftar aset milik RT, setujui pengajuan peminjaman, dan catat pengembalian barang.'
+              : 'Lihat ketersediaan perlengkapan RT dan ajukan peminjaman aset bersama secara praktis.'}
           </p>
         </div>
 

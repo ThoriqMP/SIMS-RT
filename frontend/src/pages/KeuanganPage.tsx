@@ -124,10 +124,12 @@ export function KeuanganPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-          Transparansi Keuangan &amp; Iuran Kas
+          {isBendahara ? 'Kelola Tagihan Iuran & Buku Kas RT' : 'Tagihan Iuran & Transparansi Kas'}
         </h1>
         <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
-          Pengelolaan tagihan iuran bulanan per KK serta buku kas masuk &amp; keluar yang terbuka bagi seluruh warga.
+          {isBendahara
+            ? 'Terbitkan tagihan bulanan per KK, verifikasi bukti bayar warga, dan catat arus kas masuk & keluar.'
+            : 'Cek rincian tagihan iuran bulanan Anda, unggah bukti pembayaran, dan pantau kas RT secara terbuka.'}
         </p>
       </div>
 

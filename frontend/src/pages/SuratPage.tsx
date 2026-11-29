@@ -99,10 +99,12 @@ export function SuratPage() {
       <div className="space-y-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-            Layanan Persuratan Digital (E-Surat)
+            {isSekretaris ? 'Kelola & Validasi Persuratan (E-Surat)' : 'Pengajuan Surat Mandiri'}
           </h1>
           <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
-            Pengajuan surat mandiri, penomoran otomatis sekretariat, serta pengesahan tanda tangan QR Code Ketua RT.
+            {isSekretaris
+              ? 'Tinjau permohonan surat warga, kelola nomor surat sekretariat, serta sahkan tanda tangan QR Code.'
+              : 'Ajukan surat pengantar RT dan pantau status verifikasi hingga pengesahan QR Code Anda.'}
           </p>
         </div>
 

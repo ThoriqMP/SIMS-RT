@@ -62,19 +62,23 @@ export function DashboardPage() {
   const suratMenunggu = suratList.filter((s) => s.status === 'Menunggu').length;
   const suratDiverifikasi = suratList.filter((s) => s.status === 'Diverifikasi').length;
 
+  const isPengurus = Boolean(user && ['KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role));
+
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Greeting Banner */}
       <div className="rounded-2xl bg-[#08174A] text-white p-4 sm:p-6 border border-[#08174A] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="min-w-0">
           <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#08174A]">
-            Dasbor {roleLabel(user?.role || '')}
+            {isPengurus ? `Panel ${roleLabel(user?.role || '')}` : 'Portal Layanan Warga'}
           </span>
           <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight mt-2">
             Selamat Datang, {user?.nama}
           </h1>
           <p className="text-xs text-slate-200 leading-relaxed mt-1">
-            Ringkasan statistik kependudukan, transparansi kas RT, dan layanan administrasi real-time.
+            {isPengurus
+              ? 'Ringkasan data kependudukan, persetujuan surat warga, dan arus kas RT secara real-time.'
+              : 'Akses cepat layanan surat pengantar, tagihan iuran bulanan, dan informasi resmi RT.'}
           </p>
         </div>
         <div className="grid grid-cols-2 md:flex gap-2.5 shrink-0">
@@ -82,7 +86,7 @@ export function DashboardPage() {
             to="/surat"
             className="h-10 px-3.5 rounded-xl bg-[#A6D4FF] text-[#08174A] text-xs font-semibold flex items-center justify-center hover:bg-white transition"
           >
-            + Ajukan E-Surat
+            {isPengurus ? 'Kelola E-Surat' : '+ Ajukan Surat'}
           </Link>
           <Link
             to="/keuangan"

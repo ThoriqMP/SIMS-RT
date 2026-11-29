@@ -32,6 +32,7 @@ export function Layout() {
   const [alerts, setAlerts] = useState<EmergencyAlert[]>([]);
   const [pendingUsers, setPendingUsers] = useState(0);
   const canManageUsers = Boolean(user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role));
+  const isPengurus = Boolean(user && ['KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role));
   const isProfilRoute = location.pathname === '/profil' || location.pathname.startsWith('/profil/');
   const isProfilSubpage = location.pathname.startsWith('/profil/');
 
@@ -61,19 +62,19 @@ export function Layout() {
   }, [canManageUsers]);
 
   const navItems: Array<{ to: string; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
-    { to: '/dasbor', label: 'Dasbor', icon: Home },
-    { to: '/kependudukan', label: 'Kependudukan', icon: Users },
+    { to: '/dasbor', label: isPengurus ? 'Dasbor Pengurus' : 'Beranda Warga', icon: Home },
+    { to: '/kependudukan', label: isPengurus ? 'Data Warga & KK' : 'Info Kependudukan', icon: Users },
     ...(canManageUsers
-      ? [{ to: '/pengguna', label: 'Manajemen Pengguna', icon: UserCog, badge: pendingUsers }]
+      ? [{ to: '/pengguna', label: 'Kelola Akun & Undangan', icon: UserCog, badge: pendingUsers }]
       : []),
-    { to: '/surat', label: 'E-Surat', icon: FileText },
-    { to: '/keuangan', label: 'Kas & Iuran', icon: Wallet },
-    { to: '/inventaris', label: 'Inventaris', icon: Boxes },
-    { to: '/pengaduan', label: 'Pengaduan', icon: MessageSquareWarning },
-    { to: '/dasbor/galeri', label: 'Galeri Warga', icon: Camera },
-    { to: '/dasbor/pengurus', label: 'Pengurus RT', icon: ShieldCheck },
-    { to: '/laporan', label: 'Laporan Resmi', icon: BarChart3 },
-    { to: '/profil', label: 'Ubah Data Diri', icon: UserCircle },
+    { to: '/surat', label: isPengurus ? 'Kelola E-Surat' : 'Ajukan Surat', icon: FileText },
+    { to: '/keuangan', label: isPengurus ? 'Kelola Kas & Iuran' : 'Iuran & Kas RT', icon: Wallet },
+    { to: '/inventaris', label: isPengurus ? 'Kelola Inventaris' : 'Pinjam Aset RT', icon: Boxes },
+    { to: '/pengaduan', label: isPengurus ? 'Tindak Lanjut Aduan' : 'Lapor & Aduan', icon: MessageSquareWarning },
+    { to: '/dasbor/galeri', label: isPengurus ? 'Kelola Galeri' : 'Galeri Kegiatan', icon: Camera },
+    { to: '/dasbor/pengurus', label: isPengurus ? 'Struktur Pengurus' : 'Profil Pengurus RT', icon: ShieldCheck },
+    { to: '/laporan', label: isPengurus ? 'Laporan LAMPID & LPJ' : 'Publikasi Laporan', icon: BarChart3 },
+    { to: '/profil', label: 'Profil & Akun Saya', icon: UserCircle },
   ];
 
   const renderNavLink = (
@@ -303,15 +304,15 @@ export function Layout() {
 
             <div className="grid grid-cols-2 gap-2">
               {[
-                { to: '/kependudukan', label: 'Kependudukan', icon: Users },
+                { to: '/kependudukan', label: isPengurus ? 'Data Warga & KK' : 'Info Warga', icon: Users },
                 ...(canManageUsers
-                  ? [{ to: '/pengguna', label: 'Pengguna', icon: UserCog, badge: pendingUsers }]
+                  ? [{ to: '/pengguna', label: 'Akun & Undangan', icon: UserCog, badge: pendingUsers }]
                   : []),
-                { to: '/inventaris', label: 'Inventaris', icon: Boxes },
-                { to: '/dasbor/galeri', label: 'Galeri Warga', icon: Camera },
-                { to: '/dasbor/pengurus', label: 'Pengurus RT', icon: ShieldCheck },
-                { to: '/laporan', label: 'Laporan', icon: BarChart3 },
-                { to: '/profil', label: 'Data Diri', icon: UserCircle },
+                { to: '/inventaris', label: isPengurus ? 'Kelola Aset' : 'Pinjam Aset', icon: Boxes },
+                { to: '/dasbor/galeri', label: isPengurus ? 'Kelola Galeri' : 'Galeri Kegiatan', icon: Camera },
+                { to: '/dasbor/pengurus', label: isPengurus ? 'Struktur RT' : 'Pengurus RT', icon: ShieldCheck },
+                { to: '/laporan', label: isPengurus ? 'Laporan RT' : 'Publikasi', icon: BarChart3 },
+                { to: '/profil', label: 'Profil Saya', icon: UserCircle },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -373,10 +374,10 @@ export function Layout() {
         className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[360px] rounded-full bg-white/85 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 shadow-[0_12px_32px_-4px_rgba(8,23,74,0.22)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
       >
         {[
-          { to: '/dasbor', label: 'Dasbor', icon: Home },
-          { to: '/surat', label: 'Surat', icon: FileText },
-          { to: '/keuangan', label: 'Kas', icon: Wallet },
-          { to: '/pengaduan', label: 'Aduan', icon: MessageSquareWarning },
+          { to: '/dasbor', label: isPengurus ? 'Dasbor' : 'Beranda', icon: Home },
+          { to: '/surat', label: isPengurus ? 'E-Surat' : 'Surat', icon: FileText },
+          { to: '/keuangan', label: isPengurus ? 'Kas RT' : 'Iuran', icon: Wallet },
+          { to: '/pengaduan', label: isPengurus ? 'Aduan' : 'Lapor', icon: MessageSquareWarning },
         ].map((item) => {
           const Icon = item.icon;
           return (

@@ -81,11 +81,12 @@ export function PengaduanPage() {
       <div className="space-y-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-            Pengaduan &amp; Pelaporan Darurat
+            {isPengurus ? 'Tindak Lanjut Aduan & Darurat' : 'Lapor Masalah & Pengaduan Warga'}
           </h1>
           <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
-            Laporkan kerusakan fasilitas atau masalah kebersihan/keamanan. Gunakan tombol Darurat di header atas saat
-            insiden mendesak.
+            {isPengurus
+              ? 'Pantau laporan warga, perbarui status penanganan, dan tanggapi kondisi darurat lingkungan.'
+              : 'Laporkan kerusakan fasilitas atau masalah kebersihan/keamanan. Gunakan tombol Darurat di header atas saat insiden mendesak.'}
           </p>
         </div>
 
