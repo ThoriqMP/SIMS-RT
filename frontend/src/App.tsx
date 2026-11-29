@@ -6,6 +6,7 @@ import { LandingPage } from './pages/LandingPage';
 import { PengumumanPage } from './pages/PengumumanPage';
 import { PengurusPage } from './pages/PengurusPage';
 import { GaleriPage } from './pages/GaleriPage';
+import { GaleriCreatePage } from './pages/GaleriCreatePage';
 import { LoginPage } from './pages/LoginPage';
 import { VerifikasiPage } from './pages/VerifikasiPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -56,6 +57,9 @@ export function App() {
             }
           >
             <Route path="/dasbor" element={<DashboardPage />} />
+            <Route path="/dasbor/galeri" element={<GaleriPage embedded />} />
+            <Route path="/dasbor/galeri/tambah" element={<GaleriCreatePage />} />
+            <Route path="/dasbor/pengurus" element={<PengurusPage embedded />} />
             <Route path="/dasbor/galeri" element={<GaleriPage embedded />} />
             <Route path="/dasbor/pengurus" element={<PengurusPage embedded />} />
             <Route path="/kependudukan" element={<KependudukanPage />} />

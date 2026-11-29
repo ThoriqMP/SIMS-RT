@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Camera, MapPin, Trash2, UserCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, roleLabel } from '../lib/api';
-import { compressImageToTarget } from '../lib/imageCompress';
 import { PublicLayout } from '../components/PublicLayout';
 
 const KATEGORI_LIST = ['Semua', 'Kerja Bakti', 'Kesehatan & Sosial', 'Perayaan Warga', 'Musyawarah'];
@@ -17,17 +16,6 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
   const [filter, setFilter] = useState('Semua');
   const [loading, setLoading] = useState(true);
   const [lightboxItem, setLightboxItem] = useState<any>(null);
-
-  const [showAdd, setShowAdd] = useState(false);
-  const [formState, setFormState] = useState({
-    judul: '',
-    kategori: 'Kerja Bakti',
-    deskripsi: '',
-    tanggal_kegiatan: new Date().toISOString().slice(0, 10),
-    lokasi: 'Lingkungan RT 003 Wahana Cikarang',
-  });
-  const [fotoFile, setFotoFile] = useState<File | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
@@ -43,41 +31,6 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => {
     loadData();
   }, [filter]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!fotoFile) {
-      alert('Pilih file foto kegiatan terlebih dahulu.');
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const compressed = await compressImageToTarget(fotoFile, { maxBytes: 100 * 1024, maxDimension: 1280 });
-      const form = new FormData();
-      form.append('judul', formState.judul);
-      form.append('kategori', formState.kategori);
-      form.append('deskripsi', formState.deskripsi);
-      form.append('tanggal_kegiatan', formState.tanggal_kegiatan);
-      form.append('lokasi', formState.lokasi);
-      form.append('foto', compressed);
-
-      await apiFetch('/galeri', { method: 'POST', body: form });
-      setShowAdd(false);
-      setFormState({
-        judul: '',
-        kategori: 'Kerja Bakti',
-        deskripsi: '',
-        tanggal_kegiatan: new Date().toISOString().slice(0, 10),
-        lokasi: 'Lingkungan RT 003 Wahana Cikarang',
-      });
-      setFotoFile(null);
-      loadData();
-    } catch (err: any) {
-      alert(err.message || 'Gagal mengunggah dokumentasi.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   const handleDelete = async (id: number) => {
     if (!confirm('Hapus foto kegiatan ini dari galeri warga?')) return;
@@ -106,8 +59,8 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
         </div>
 
         {canPost ? (
-          <button
-            onClick={() => setShowAdd(true)}
+          <Link
+            to="/dasbor/galeri/tambah"
             className={
               embedded
                 ? 'h-10 px-4 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition w-full sm:w-fit'
@@ -115,7 +68,7 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
             }
           >
             <Camera className="h-4 w-4" /> + Wartakan Kegiatan
-          </button>
+          </Link>
         ) : !user ? (
           <Link
             to="/login"
@@ -263,87 +216,6 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
               </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Modal Wartakan Kegiatan */}
-      {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#08174A]/60 p-4 backdrop-blur-xs">
-          <form
-            onSubmit={handleSubmit}
-            className="w-full max-w-md bg-white rounded-2xl p-6 space-y-3.5 shadow-xl border-[1.5px] border-[#08174A]"
-          >
-            <h3 className="text-lg font-bold text-[#08174A]">Wartakan Dokumentasi Kegiatan RT 003</h3>
-            <input
-              type="text"
-              required
-              placeholder="Judul kegiatan"
-              value={formState.judul}
-              onChange={(e) => setFormState({ ...formState, judul: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <select
-                value={formState.kategori}
-                onChange={(e) => setFormState({ ...formState, kategori: e.target.value })}
-                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              >
-                <option value="Kerja Bakti">Kerja Bakti</option>
-                <option value="Kesehatan & Sosial">Kesehatan &amp; Sosial</option>
-                <option value="Perayaan Warga">Perayaan Warga</option>
-                <option value="Musyawarah">Musyawarah</option>
-              </select>
-              <input
-                type="date"
-                required
-                value={formState.tanggal_kegiatan}
-                onChange={(e) => setFormState({ ...formState, tanggal_kegiatan: e.target.value })}
-                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <input
-              type="text"
-              required
-              placeholder="Lokasi kegiatan"
-              value={formState.lokasi}
-              onChange={(e) => setFormState({ ...formState, lokasi: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <textarea
-              required
-              rows={3}
-              placeholder="Ceritakan singkat kegiatan warga ini..."
-              value={formState.deskripsi}
-              onChange={(e) => setFormState({ ...formState, deskripsi: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Unggah Foto (JPG/PNG/WEBP)</label>
-              <input
-                type="file"
-                required
-                accept="image/*"
-                onChange={(e) => setFotoFile(e.target.files?.[0] || null)}
-                className="w-full text-xs text-slate-600"
-              />
-            </div>
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAdd(false)}
-                className="flex-1 rounded-xl border py-2 text-sm font-semibold"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="flex-1 rounded-xl bg-[#1931C4] text-white py-2 text-sm font-bold hover:bg-[#08174A] disabled:opacity-50"
-              >
-                {submitting ? 'Mengunggah...' : 'Publikasikan'}
-              </button>
-            </div>
-          </form>
         </div>
       )}
     </div>
