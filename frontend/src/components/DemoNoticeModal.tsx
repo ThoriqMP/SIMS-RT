@@ -6,7 +6,7 @@ interface DemoNoticeModalProps {
 }
 
 const WHATSAPP_ACTIVATION_URL =
-  'https://wa.me/628XXXXXXXXXX?text=Halo,%20saya%20ingin%20aktivasi%20lisensi%20SIM-RT';
+  'https://wa.me/6285155238654?text=Halo,%20saya%20ingin%20aktivasi%20lisensi%20SIM-RT';
 
 export function DemoNoticeModal({ open, onDismiss }: DemoNoticeModalProps) {
   if (!open) return null;
