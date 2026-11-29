@@ -143,21 +143,21 @@ export function KeuanganPage() {
         )}
       </div>
 
-      {/* Transparency Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-white border border-slate-200 p-5">
-          <div className="text-xs font-semibold text-slate-500 uppercase">Total Pemasukan Kas</div>
-          <div className="text-2xl font-extrabold text-emerald-700 mt-1">{formatRupiah(summary?.totalMasuk || 0)}</div>
+      {/* Transparency Summary Bento Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5">
+          <div className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">Pemasukan Kas</div>
+          <div className="text-lg sm:text-2xl font-extrabold text-emerald-700 mt-1">{formatRupiah(summary?.totalMasuk || 0)}</div>
         </div>
-        <div className="rounded-2xl bg-white border border-slate-200 p-5">
-          <div className="text-xs font-semibold text-slate-500 uppercase">Total Pengeluaran Kas</div>
-          <div className="text-2xl font-extrabold text-rose-700 mt-1">{formatRupiah(summary?.totalKeluar || 0)}</div>
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5">
+          <div className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">Pengeluaran Kas</div>
+          <div className="text-lg sm:text-2xl font-extrabold text-rose-700 mt-1">{formatRupiah(summary?.totalKeluar || 0)}</div>
         </div>
-        <div className="rounded-2xl bg-[#08174A] text-white p-5">
-          <div className="text-xs font-semibold text-[#A6D4FF] uppercase flex items-center gap-1.5">
+        <div className="col-span-2 sm:col-span-1 rounded-2xl bg-[#08174A] text-white p-4 sm:p-5">
+          <div className="text-[11px] sm:text-xs font-semibold text-[#A6D4FF] uppercase flex items-center gap-1.5">
             <Wallet className="h-4 w-4" /> Saldo Akhir Kas RT
           </div>
-          <div className="text-2xl font-extrabold mt-1">{formatRupiah(summary?.saldoAkhir || 0)}</div>
+          <div className="text-xl sm:text-2xl font-extrabold mt-1">{formatRupiah(summary?.saldoAkhir || 0)}</div>
         </div>
       </div>
 
@@ -185,7 +185,74 @@ export function KeuanganPage() {
         {loading ? (
           <div className="py-12 text-center text-sm text-slate-500">Memuat data keuangan...</div>
         ) : tab === 'tagihan' ? (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Bento Tagihan */}
+            <div className="md:hidden p-3.5 space-y-3">
+              {tagihan.map((t) => (
+                <div key={t.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="inline-block rounded-md bg-[#A6D4FF]/60 px-2 py-0.5 text-[10px] font-extrabold text-[#08174A]">
+                        Periode {t.periode}
+                      </span>
+                      <div className="font-extrabold text-sm text-[#08174A] mt-1">{t.kepala_keluarga}</div>
+                      <div className="text-xs text-slate-500">{t.alamat}</div>
+                    </div>
+                    <StatusBadge status={t.status} />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-white border border-slate-200/80 p-2.5">
+                    <div className="text-[11px] text-slate-500">
+                      Kas {formatRupiah(t.nominal_kas)} + Sampah {formatRupiah(t.nominal_sampah)} + Keamanan{' '}
+                      {formatRupiah(t.nominal_keamanan)}
+                    </div>
+                    <div className="text-sm font-extrabold text-[#08174A] shrink-0">
+                      {formatRupiah(t.total_tagihan)}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {t.bukti_bayar_url && (
+                      <a
+                        href={t.bukti_bayar_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#1931C4]"
+                      >
+                        Lihat Bukti
+                      </a>
+                    )}
+                    {t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi' && (
+                      <button
+                        onClick={() => setPayTarget(t)}
+                        className="inline-flex items-center gap-1 rounded-xl bg-[#1931C4] px-3 py-1.5 text-xs font-bold text-white"
+                      >
+                        <Upload className="h-3.5 w-3.5" /> Bayar / Upload
+                      </button>
+                    )}
+                    {isBendahara && t.status !== 'Lunas' && (
+                      <>
+                        <button
+                          onClick={() => handleVerifyTagihan(t.id, 'lunas')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
+                        >
+                          <CheckCircle className="h-3.5 w-3.5" /> Lunas
+                        </button>
+                        {t.status === 'Menunggu Verifikasi' && (
+                          <button
+                            onClick={() => handleVerifyTagihan(t.id, 'tolak')}
+                            className="inline-flex items-center gap-1 rounded-xl bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700"
+                          >
+                            <XCircle className="h-3.5 w-3.5" /> Tolak
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
                 <tr>
@@ -259,9 +326,52 @@ export function KeuanganPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Bento Buku Kas */}
+            <div className="md:hidden p-3.5 space-y-2.5">
+              {kasList.map((k) => (
+                <div key={k.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          k.jenis === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                        }`}
+                      >
+                        {k.jenis} • {k.kategori}
+                      </span>
+                      <div className="font-semibold text-sm text-[#08174A] mt-1">{k.deskripsi}</div>
+                    </div>
+                    <div
+                      className={`text-sm font-extrabold shrink-0 ${
+                        k.jenis === 'Masuk' ? 'text-emerald-700' : 'text-rose-700'
+                      }`}
+                    >
+                      {k.jenis === 'Masuk' ? '+' : '-'} {formatRupiah(k.nominal)}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1.5 border-t border-slate-200/70">
+                    <span>{k.tanggal}</span>
+                    {k.nota_url ? (
+                      <a
+                        href={k.nota_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#1931C4]"
+                      >
+                        <Receipt className="h-3.5 w-3.5" /> Lihat Nota
+                      </a>
+                    ) : (
+                      <span>Tanpa nota</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
                 <tr>
@@ -313,7 +423,8 @@ export function KeuanganPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 

@@ -325,7 +325,75 @@ export function ManajemenPenggunaPage() {
         ) : users.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">Tidak ada akun pengguna yang sesuai filter.</div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Bento Cards */}
+            <div className="md:hidden p-3.5 space-y-3">
+              {users.map((u) => (
+                <div
+                  key={u.id}
+                  className={`rounded-2xl border p-3.5 space-y-3 ${
+                    u.approval_status === 'PENDING'
+                      ? 'border-amber-300 bg-amber-50/40'
+                      : 'border-slate-200 bg-[#F8FAFF]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-extrabold text-sm text-[#08174A]">{u.nama}</div>
+                      <div className="mt-1 inline-flex rounded-lg bg-white border border-[#A6D4FF] px-2 py-0.5 text-[11px] font-bold text-[#1931C4]">
+                        {roleLabel(u.role)}
+                      </div>
+                    </div>
+                    {statusBadge(u)}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-white border border-slate-200/80 p-2.5 text-xs">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase text-slate-400">WhatsApp</div>
+                      <div className="text-slate-700 truncate">{u.no_wa || '-'}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase text-slate-400">NIK</div>
+                      <div className="font-mono text-slate-700 truncate">{u.nik || '-'}</div>
+                    </div>
+                    <div className="col-span-2">
+                      <div className="text-[10px] font-bold uppercase text-slate-400">Tautan Warga / KK</div>
+                      <div className="text-slate-700">
+                        {u.warga_nama ? `${u.warga_nama} (KK: ${u.no_kk || '-'})` : 'Belum tertaut'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {u.approval_status === 'PENDING' && (
+                      <>
+                        <button
+                          onClick={() => openReviewModal(u, 'approve')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
+                        >
+                          <Check className="h-3.5 w-3.5" /> Setujui
+                        </button>
+                        <button
+                          onClick={() => openReviewModal(u, 'reject')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white"
+                        >
+                          <X className="h-3.5 w-3.5" /> Tolak
+                        </button>
+                      </>
+                    )}
+                    <button
+                      onClick={() => openEditModal(u)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#08174A]"
+                    >
+                      <UserCog className="h-3.5 w-3.5" /> Kelola
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-[#F4F7FF] text-xs font-bold uppercase text-[#08174A] border-b border-slate-200">
                 <tr>
@@ -397,7 +465,8 @@ export function ManajemenPenggunaPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 

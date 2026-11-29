@@ -128,7 +128,88 @@ export function SuratPage() {
         {loading ? (
           <div className="py-12 text-center text-sm text-slate-500">Memuat daftar surat...</div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Bento Cards */}
+            <div className="md:hidden p-3.5 space-y-3">
+              {items.map((s) => (
+                <div key={s.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="inline-block rounded-md bg-[#A6D4FF]/60 px-2 py-0.5 text-[10px] font-extrabold text-[#08174A]">
+                        {s.arah} • {s.tanggal_surat}
+                      </span>
+                      <div className="font-extrabold text-sm text-[#08174A] mt-1">{s.jenis_surat}</div>
+                      <div className="font-mono text-[11px] text-slate-500">{s.nomor_surat || 'Belum bernomor'}</div>
+                    </div>
+                    <StatusBadge status={s.status} />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-1.5 rounded-xl bg-white border border-slate-200/80 p-2.5 text-xs">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase text-slate-400">Pemohon / Pengirim: </span>
+                      <span className="font-semibold text-slate-800">{s.nama_pemohon || s.pengirim_asal || '-'}</span>
+                    </div>
+                    <div className="text-slate-600">{s.keperluan}</div>
+                    {s.catatan_penolakan && (
+                      <div className="text-rose-600 font-medium">Catatan: {s.catatan_penolakan}</div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {isSekretaris && s.status === 'Menunggu' && (
+                      <>
+                        <button
+                          onClick={() => handleVerifikasi(s.id, 'verifikasi')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#6C8EFF] px-3 py-1.5 text-xs font-bold text-[#08174A]"
+                        >
+                          <Check className="h-3.5 w-3.5" /> Verifikasi
+                        </button>
+                        <button
+                          onClick={() => handleVerifikasi(s.id, 'tolak')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700"
+                        >
+                          <XCircle className="h-3.5 w-3.5" /> Tolak
+                        </button>
+                      </>
+                    )}
+                    {isKetua && (s.status === 'Diverifikasi' || s.status === 'Menunggu') && (
+                      <button
+                        onClick={() => handleSetujui(s.id, 'setujui')}
+                        className="inline-flex items-center gap-1 rounded-xl bg-[#1931C4] px-3 py-1.5 text-xs font-bold text-white"
+                      >
+                        <QrCode className="h-3.5 w-3.5" /> Setujui &amp; TTD QR
+                      </button>
+                    )}
+                    {s.status === 'Disetujui' && s.arah === 'Keluar' && (
+                      <>
+                        <a
+                          href={getAuthFileUrl(`/surat/${s.id}/pdf`)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#08174A] px-3 py-1.5 text-xs font-bold text-white"
+                        >
+                          <Download className="h-3.5 w-3.5" /> Unduh PDF
+                        </a>
+                        {s.qr_token && (
+                          <Link
+                            to={`/verifikasi/${s.qr_token}`}
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+                          >
+                            <QrCode className="h-3.5 w-3.5" /> Cek QR
+                          </Link>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {items.length === 0 && (
+                <div className="py-8 text-center text-sm text-slate-500">Belum ada pengajuan surat.</div>
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
                 <tr>
@@ -222,7 +303,8 @@ export function SuratPage() {
                 )}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 

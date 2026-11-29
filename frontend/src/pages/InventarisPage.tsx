@@ -205,7 +205,56 @@ export function InventarisPage() {
         </div>
       ) : (
         <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:hidden p-3.5 space-y-3">
+            {peminjaman.map((p) => (
+              <div key={p.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-sm text-[#08174A]">{p.nama_barang}</div>
+                    <div className="text-xs text-slate-500">
+                      {p.nama_peminjam} • <strong>{p.jumlah} unit</strong>
+                    </div>
+                  </div>
+                  <StatusBadge status={p.status} />
+                </div>
+                <div className="rounded-xl bg-white border border-slate-200/80 p-2.5 text-xs text-slate-600 space-y-1">
+                  <div>{p.keperluan}</div>
+                  <div className="text-[11px] text-slate-500">
+                    Pinjam: {p.tanggal_pinjam} • Rencana kembali: {p.tanggal_rencana_kembali}
+                  </div>
+                </div>
+                {isOfficer && (
+                  <div className="flex flex-wrap gap-2">
+                    {p.status === 'Menunggu' && (
+                      <>
+                        <button
+                          onClick={() => handlePinjamAction(p.id, 'setujui')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
+                        >
+                          <Check className="h-3.5 w-3.5" /> Setujui
+                        </button>
+                        <button
+                          onClick={() => handlePinjamAction(p.id, 'tolak')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700"
+                        >
+                          <XCircle className="h-3.5 w-3.5" /> Tolak
+                        </button>
+                      </>
+                    )}
+                    {p.status === 'Dipinjam' && (
+                      <button
+                        onClick={() => handlePinjamAction(p.id, 'kembalikan')}
+                        className="inline-flex items-center gap-1 rounded-xl bg-[#1931C4] px-3 py-1.5 text-xs font-bold text-white"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" /> Tandai Kembali
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
                 <tr>

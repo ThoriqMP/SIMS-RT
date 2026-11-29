@@ -85,34 +85,34 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white border-[1.5px] border-[#08174A]/15 p-5 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
-            <span>KEPALA KELUARGA AKTIF</span>
-            <Building2 className="h-5 w-5 text-[#1931C4]" />
+      {/* KPI Bento Cards */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="rounded-2xl bg-white border-[1.5px] border-[#08174A]/15 p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold">
+            <span>KK AKTIF</span>
+            <Building2 className="h-4 w-4 sm:h-5 sm:w-5 text-[#1931C4]" />
           </div>
-          <div className="text-3xl font-extrabold text-[#08174A] mt-2">{demo?.totalKk || 0} KK</div>
-          <div className="text-xs text-slate-500 mt-1">
-            Tetap: {demo?.hunian?.Tetap || 0} • Kontrak/Kost: {(demo?.hunian?.Kontrak || 0) + (demo?.hunian?.Kost || 0)}
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-white border-[1.5px] border-[#08174A]/15 p-5 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
-            <span>TOTAL JIWA TERDATA</span>
-            <Users className="h-5 w-5 text-[#6C8EFF]" />
-          </div>
-          <div className="text-3xl font-extrabold text-[#08174A] mt-2">{demo?.totalJiwa || 0} Jiwa</div>
-          <div className="text-xs text-slate-500 mt-1">
-            Laki-laki: {demo?.gender?.lakiLaki || 0} ({pctL}%) • Perempuan: {demo?.gender?.perempuan || 0} ({pctP}%)
+          <div className="text-2xl sm:text-3xl font-extrabold text-[#08174A] mt-2">{demo?.totalKk || 0} KK</div>
+          <div className="text-[11px] sm:text-xs text-slate-500 mt-1 leading-snug">
+            Tetap: {demo?.hunian?.Tetap || 0} • Kontrak: {(demo?.hunian?.Kontrak || 0) + (demo?.hunian?.Kost || 0)}
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#1931C4] text-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between text-[#A6D4FF] text-xs font-semibold">
+        <div className="rounded-2xl bg-white border-[1.5px] border-[#08174A]/15 p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold">
+            <span>TOTAL JIWA</span>
+            <Users className="h-4 w-4 sm:h-5 sm:w-5 text-[#6C8EFF]" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-extrabold text-[#08174A] mt-2">{demo?.totalJiwa || 0} Jiwa</div>
+          <div className="text-[11px] sm:text-xs text-slate-500 mt-1 leading-snug">
+            L: {demo?.gender?.lakiLaki || 0} ({pctL}%) • P: {demo?.gender?.perempuan || 0} ({pctP}%)
+          </div>
+        </div>
+
+        <div className="col-span-2 sm:col-span-1 rounded-2xl bg-[#1931C4] text-white p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between text-[#A6D4FF] text-[11px] sm:text-xs font-semibold">
             <span>SALDO KAS RT TRANSPARAN</span>
-            <Wallet className="h-5 w-5 text-[#A6D4FF]" />
+            <Wallet className="h-4 w-4 sm:h-5 sm:w-5 text-[#A6D4FF]" />
           </div>
           <div className="text-2xl font-extrabold text-white mt-2">{formatRupiah(keu?.saldoAkhir || 0)}</div>
           <div className="text-xs text-[#A6D4FF] mt-1">
@@ -120,12 +120,12 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border-[1.5px] border-[#08174A]/15 p-5 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+        <div className="col-span-2 sm:col-span-1 rounded-2xl bg-white border-[1.5px] border-[#08174A]/15 p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold">
             <span>LAYANAN E-SURAT</span>
-            <FileText className="h-5 w-5 text-[#08174A]" />
+            <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-[#08174A]" />
           </div>
-          <div className="text-3xl font-extrabold text-[#08174A] mt-2">{suratList.length} Surat</div>
+          <div className="text-2xl sm:text-3xl font-extrabold text-[#08174A] mt-2">{suratList.length} Surat</div>
           <div className="text-xs text-slate-500 mt-1">
             Menunggu Verifikasi: {suratMenunggu} • Siap TTD Ketua: {suratDiverifikasi}
           </div>
@@ -212,15 +212,39 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Recent E-Surat Table */}
+      {/* Recent E-Surat */}
       <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <h2 className="font-bold text-[#08174A]">Aktivitas E-Surat Terbaru</h2>
           <Link to="/surat" className="text-xs font-semibold text-[#1931C4] hover:underline">
             Lihat Semua
           </Link>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Bento Cards */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {suratList.slice(0, 5).map((s) => (
+            <div key={s.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-sm text-[#08174A] truncate">{s.jenis_surat}</div>
+                  <div className="text-xs text-slate-500">{s.nama_pemohon || s.pengirim_asal || '-'}</div>
+                </div>
+                <StatusBadge status={s.status} />
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-[11px]">
+                <span className="font-mono text-slate-600 truncate">{s.nomor_surat || 'Menunggu nomor'}</span>
+                <span className="text-slate-400 shrink-0">{s.tanggal_surat}</span>
+              </div>
+            </div>
+          ))}
+          {suratList.length === 0 && (
+            <div className="py-6 text-center text-sm text-slate-500">Belum ada data pengajuan surat.</div>
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
               <tr>
