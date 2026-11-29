@@ -136,7 +136,67 @@ let sqliteInstance: DatabaseSync | null = null;
 let clientInstance: DbClient | null = null;
 
 export function getPostgresUrl(): string | undefined {
-  return process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || undefined;
+  const raw = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || '';
+  const cleaned = raw.trim().replace(/^['"]|['"]$/g, '');
+  return cleaned || undefined;
+}
+
+function safeDecode(val: string): string {
+  try {
+    return decodeURIComponent(val);
+  } catch {
+    return val;
+  }
+}
+
+function buildPgPoolConfig(pgUrl: string) {
+  const schemeMatch = pgUrl.match(/^postgres(?:ql)?:\/\/(.+)$/i);
+  if (!schemeMatch) {
+    return { connectionString: pgUrl, ssl: { rejectUnauthorized: false }, max: 5 };
+  }
+
+  const rest = schemeMatch[1];
+  const lastAt = rest.lastIndexOf('@');
+  if (lastAt === -1) {
+    throw new Error('Format DATABASE_URL tidak valid: user/password dan host tidak ditemukan.');
+  }
+
+  const authPart = rest.slice(0, lastAt);
+  const hostDbPart = rest.slice(lastAt + 1);
+
+  const firstColon = authPart.indexOf(':');
+  const user = firstColon >= 0 ? safeDecode(authPart.slice(0, firstColon)) : safeDecode(authPart);
+  let password = firstColon >= 0 ? safeDecode(authPart.slice(firstColon + 1)) : '';
+
+  if (!password) {
+    password = (process.env.POSTGRES_PASSWORD || process.env.DATABASE_PASSWORD || '').trim();
+  }
+
+  if (!password || password === '[YOUR-PASSWORD]' || password === 'YOUR-PASSWORD') {
+    throw new Error(
+      'Password database pada DATABASE_URL di Vercel belum diisi atau masih berisi [YOUR-PASSWORD]. Periksa Settings -> Environment Variables.'
+    );
+  }
+
+  const [hostPath] = hostDbPart.split('?');
+  const firstSlash = hostPath.indexOf('/');
+  const hostPort = firstSlash >= 0 ? hostPath.slice(0, firstSlash) : hostPath;
+  const database = firstSlash >= 0 && hostPath.slice(firstSlash + 1) ? hostPath.slice(firstSlash + 1) : 'postgres';
+
+  const portColon = hostPort.lastIndexOf(':');
+  const host = portColon >= 0 ? hostPort.slice(0, portColon) : hostPort;
+  const port = portColon >= 0 ? Number(hostPort.slice(portColon + 1)) || 5432 : 5432;
+  const isLocal = host === 'localhost' || host === '127.0.0.1';
+
+  return {
+    host,
+    port,
+    user,
+    password: String(password),
+    database,
+    ssl: isLocal ? false : { rejectUnauthorized: false },
+    max: 5,
+  };
 }
 
 export function getDbPath(): string {
@@ -158,12 +218,7 @@ export function getDb(): DbClient {
 
   const pgUrl = getPostgresUrl();
   if (pgUrl) {
-    const isLocal = pgUrl.includes('localhost') || pgUrl.includes('127.0.0.1');
-    pgPool = new Pool({
-      connectionString: pgUrl,
-      ssl: isLocal ? false : { rejectUnauthorized: false },
-      max: 5,
-    });
+    pgPool = new Pool(buildPgPoolConfig(pgUrl));
     clientInstance = new PgClientWrapper(pgPool, pgPool);
     return clientInstance;
   }
