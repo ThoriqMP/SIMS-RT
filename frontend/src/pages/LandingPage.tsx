@@ -667,8 +667,9 @@ export function LandingPage() {
               <Link
                 key={item.id}
                 to={`/pengumuman/${item.id}`}
-                className={`rt-card-bento group rounded-3xl p-6 flex flex-col justify-between gap-4 transition hover:-translate-y-0.5 ${item.is_pinned ? 'bg-[#EFF5FF]' : 'bg-white'
-                  }`}
+                className={`rt-card-bento group rounded-3xl p-6 flex flex-col justify-between gap-4 transition hover:-translate-y-0.5 ${
+                  item.is_pinned ? 'bg-[#EFF5FF]' : 'bg-white'
+                }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">

@@ -120,7 +120,7 @@ export function PengurusPage({ embedded = false }: { embedded?: boolean }) {
       </div>
 
       {loading ? (
-        <LoadingSection label="Memuat struktur pengurus RT..." />
+          <LoadingSection label="Memuat struktur pengurus RT..." />
       ) : (
         <div className="rounded-3xl bg-gradient-to-br from-[#08174A] to-[#1931C4] text-white p-6 sm:p-10 lg:p-12 shadow-lg shadow-blue-950/15">
           <div className="max-w-3xl mx-auto flex flex-col items-center">

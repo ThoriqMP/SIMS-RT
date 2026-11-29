@@ -82,8 +82,8 @@ export function PengumumanPage() {
               type="button"
               onClick={() => setFilter(kat)}
               className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${filter === kat
-                ? 'bg-[#08174A] text-white'
-                : 'bg-[#F4F7FF] text-[#08174A] border border-slate-200 hover:bg-[#A6D4FF]/50'
+                  ? 'bg-[#08174A] text-white'
+                  : 'bg-[#F4F7FF] text-[#08174A] border border-slate-200 hover:bg-[#A6D4FF]/50'
                 }`}
             >
               {kat}
