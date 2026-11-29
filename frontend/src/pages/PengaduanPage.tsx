@@ -4,16 +4,15 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { compressImageToTarget } from '../lib/imageCompress';
 import { StatusBadge } from '../components/StatusBadge';
-import { PanicModal } from '../components/PanicModal';
 
 export function PengaduanPage() {
   const { user } = useAuth();
   const isPengurus = user && ['KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role);
 
   const [items, setItems] = useState<any[]>([]);
+  const [statusFilter, setStatusFilter] = useState('Semua');
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
-  const [showPanic, setShowPanic] = useState(false);
 
   const [kategori, setKategori] = useState('Fasilitas Umum');
   const [judul, setJudul] = useState('');
@@ -72,47 +71,63 @@ export function PengaduanPage() {
     loadData();
   };
 
+  const filteredItems = statusFilter === 'Semua' ? items : items.filter((it) => it.status === statusFilter);
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="space-y-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Pengaduan &amp; Pelaporan Darurat</h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Laporkan kerusakan fasilitas, masalah kebersihan/keamanan, atau aktifkan Tombol Darurat saat insiden mendesak.
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+            Pengaduan &amp; Pelaporan Darurat
+          </h1>
+          <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
+            Laporkan kerusakan fasilitas atau masalah kebersihan/keamanan. Gunakan tombol Darurat di header atas saat
+            insiden mendesak.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            onClick={() => setShowPanic(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-700 shadow-sm"
-          >
-            <AlertTriangle className="h-4 w-4" /> Tombol Darurat
-          </button>
+        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:justify-between">
           <button
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1931C4] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#08174A]"
+            className="h-10 px-3.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"
           >
-            <MessageSquarePlus className="h-4 w-4" /> Buat Aduan Warga
+            <MessageSquarePlus className="h-4 w-4 shrink-0" /> Buat Aduan Warga
           </button>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-blue-600 focus:outline-none"
+            aria-label="Filter status pengaduan"
+          >
+            <option value="Semua">Status: Semua ({items.length})</option>
+            <option value="Menunggu">Menunggu</option>
+            <option value="Diproses">Diproses</option>
+            <option value="Selesai">Selesai</option>
+          </select>
         </div>
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-sm text-slate-500">Memuat daftar pengaduan...</div>
+        <div className="py-12 text-center text-xs text-slate-500">Memuat daftar pengaduan...</div>
+      ) : filteredItems.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center text-xs text-slate-500 shadow-xs">
+          Tidak ada aduan untuk filter status ini.
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {items.map((item) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+          {filteredItems.map((item) => (
             <div
               key={item.id}
-              className={`rounded-2xl bg-white p-5 border space-y-3 ${
-                item.is_darurat ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200'
+              className={`rounded-2xl bg-white p-3.5 sm:p-4 border shadow-xs space-y-2.5 ${
+                item.is_darurat ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200/80'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
+              {/* Header Kartu */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {item.is_darurat === 1 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-extrabold text-white">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">
                       <AlertTriangle className="h-3 w-3" /> DARURAT
                     </span>
                   )}
@@ -123,36 +138,39 @@ export function PengaduanPage() {
                 <StatusBadge status={item.status} />
               </div>
 
-              <div>
-                <h3 className="font-bold text-slate-900 text-base">{item.judul}</h3>
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1">
-                  <MapPin className="h-3.5 w-3.5 text-[#1931C4]" />
+              {/* Body Kartu */}
+              <div className="space-y-1">
+                <h2 className="text-sm font-semibold text-slate-900 leading-snug">{item.judul}</h2>
+                <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                  <MapPin className="h-3.5 w-3.5 text-blue-700 shrink-0" />
                   <span>{item.lokasi}</span>
                   <span>•</span>
                   <span>Pelapor: {item.nama_pelapor}</span>
                 </div>
+                <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 pt-0.5">{item.deskripsi}</p>
               </div>
-
-              <p className="text-sm text-slate-700">{item.deskripsi}</p>
 
               {item.foto_url && (
                 <a href={item.foto_url} target="_blank" rel="noreferrer" className="block">
                   <img
                     src={item.foto_url}
                     alt={item.judul}
-                    className="h-40 w-full object-cover rounded-xl border border-slate-200"
+                    className="h-36 w-full object-cover rounded-xl border border-slate-200/80"
                   />
                 </a>
               )}
 
+              {/* Box Tanggapan Pengurus */}
               {item.tanggapan && (
-                <div className="rounded-xl bg-[#EFF5FF] border border-[#A6D4FF] p-3 text-xs text-[#08174A]">
-                  <span className="font-bold">Tanggapan Pengurus:</span> {item.tanggapan}
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60 mt-2.5 text-xs text-slate-700 leading-relaxed">
+                  <span className="font-bold text-slate-900">Tanggapan Pengurus: </span>
+                  {item.tanggapan}
                 </div>
               )}
 
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-                <span>{item.created_at}</span>
+              {/* Footer Kartu */}
+              <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span className="text-xs text-slate-400 tabular-nums">{item.created_at}</span>
                 {isPengurus && (
                   <button
                     onClick={() => {
@@ -160,7 +178,7 @@ export function PengaduanPage() {
                       setHandleStatus(item.status === 'Menunggu' ? 'Diproses' : item.status);
                       setHandleTanggapan(item.tanggapan || '');
                     }}
-                    className="font-bold text-[#1931C4] hover:underline"
+                    className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs transition"
                   >
                     Perbarui Status &amp; Tanggapi
                   </button>
@@ -267,7 +285,6 @@ export function PengaduanPage() {
         </div>
       )}
 
-      <PanicModal open={showPanic} onClose={() => setShowPanic(false)} onSuccess={loadData} />
     </div>
   );
 }

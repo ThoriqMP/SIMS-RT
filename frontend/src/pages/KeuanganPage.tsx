@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle, Plus, Receipt, Upload, Wallet, XCircle } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, CheckCircle, ChevronDown, ChevronUp, Plus, Receipt, Upload, Wallet, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, formatRupiah } from '../lib/api';
 import { compressImageToTarget } from '../lib/imageCompress';
@@ -14,6 +14,7 @@ export function KeuanganPage() {
   const [tagihan, setTagihan] = useState<any[]>([]);
   const [kasList, setKasList] = useState<any[]>([]);
   const [periodeGen, setPeriodeGen] = useState(new Date().toISOString().slice(0, 7));
+  const [expandedTagihanId, setExpandedTagihanId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Payment upload modal
@@ -115,149 +116,195 @@ export function KeuanganPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Transparansi Keuangan &amp; Iuran Kas</h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Pengelolaan tagihan iuran bulanan per KK serta buku kas masuk &amp; keluar yang terbuka bagi seluruh warga.
-          </p>
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+          Transparansi Keuangan &amp; Iuran Kas
+        </h1>
+        <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
+          Pengelolaan tagihan iuran bulanan per KK serta buku kas masuk &amp; keluar yang terbuka bagi seluruh warga.
+        </p>
+      </div>
+
+      {/* Hierarki Saldo: Hero Card Saldo Akhir di atas + 2-col Pemasukan/Pengeluaran */}
+      <div className="space-y-2.5 sm:space-y-0 sm:grid sm:grid-cols-3 sm:gap-4">
+        <div className="rounded-2xl bg-slate-900 text-white p-4 shadow-xs sm:order-3">
+          <div className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+            <Wallet className="h-4 w-4 text-[#A6D4FF]" /> Saldo Akhir Kas RT
+          </div>
+          <div className="text-2xl font-bold tabular-nums mt-1.5">{formatRupiah(summary?.saldoAkhir || 0)}</div>
         </div>
 
-        {isBendahara && (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl p-1">
-              <input
-                type="month"
-                value={periodeGen}
-                onChange={(e) => setPeriodeGen(e.target.value)}
-                className="px-2 py-1 text-xs font-semibold focus:outline-none"
-              />
-              <button
-                onClick={handleGenerate}
-                className="rounded-lg bg-[#1931C4] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#08174A]"
-              >
-                Terbitkan Tagihan
-              </button>
+        <div className="grid grid-cols-2 gap-2.5 sm:col-span-2 sm:gap-4 sm:order-1">
+          <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 sm:p-4 shadow-xs">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+              <span className="h-6 w-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <ArrowDownLeft className="h-3.5 w-3.5" />
+              </span>
+              <span>Pemasukan Kas</span>
             </div>
+            <div className="text-base sm:text-xl font-bold text-emerald-700 tabular-nums mt-2">
+              {formatRupiah(summary?.totalMasuk || 0)}
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 sm:p-4 shadow-xs">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+              <span className="h-6 w-6 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </span>
+              <span>Pengeluaran Kas</span>
+            </div>
+            <div className="text-base sm:text-xl font-bold text-rose-700 tabular-nums mt-2">
+              {formatRupiah(summary?.totalKeluar || 0)}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Periode & Aksi Bendahara (Seragam h-10) */}
+      {isBendahara && (
+        <div className="space-y-2 sm:flex sm:items-center sm:justify-between sm:space-y-0 sm:gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center">
+            <input
+              type="month"
+              value={periodeGen}
+              onChange={(e) => setPeriodeGen(e.target.value)}
+              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 tabular-nums focus:border-blue-600 focus:outline-none"
+            />
             <button
-              onClick={() => setShowKasModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#08174A] px-3.5 py-2 text-sm font-bold text-[#A6D4FF] hover:bg-[#1931C4] hover:text-white"
+              onClick={handleGenerate}
+              className="h-10 rounded-xl bg-blue-800 hover:bg-blue-900 px-3.5 text-xs font-semibold text-white transition"
             >
-              <Plus className="h-4 w-4" /> Catat Kas/Pengeluaran
+              Terbitkan Tagihan
             </button>
           </div>
-        )}
-      </div>
-
-      {/* Transparency Summary Bento Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5">
-          <div className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">Pemasukan Kas</div>
-          <div className="text-lg sm:text-2xl font-extrabold text-emerald-700 mt-1">{formatRupiah(summary?.totalMasuk || 0)}</div>
+          <button
+            onClick={() => setShowKasModal(true)}
+            className="w-full sm:w-auto h-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 text-xs font-semibold transition"
+          >
+            <Plus className="h-4 w-4" /> Catat Kas / Pengeluaran
+          </button>
         </div>
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5">
-          <div className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">Pengeluaran Kas</div>
-          <div className="text-lg sm:text-2xl font-extrabold text-rose-700 mt-1">{formatRupiah(summary?.totalKeluar || 0)}</div>
-        </div>
-        <div className="col-span-2 sm:col-span-1 rounded-2xl bg-[#08174A] text-white p-4 sm:p-5">
-          <div className="text-[11px] sm:text-xs font-semibold text-[#A6D4FF] uppercase flex items-center gap-1.5">
-            <Wallet className="h-4 w-4" /> Saldo Akhir Kas RT
-          </div>
-          <div className="text-xl sm:text-2xl font-extrabold mt-1">{formatRupiah(summary?.saldoAkhir || 0)}</div>
-        </div>
-      </div>
+      )}
 
       {/* Tabs */}
-      <div className="flex overflow-x-auto gap-1.5 sm:gap-2 bg-white p-1.5 sm:p-2 rounded-2xl border border-slate-200 w-full sm:w-fit">
+      <div className="grid grid-cols-2 sm:w-fit sm:flex gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
         <button
           onClick={() => setTab('tagihan')}
-          className={`px-4 py-2 rounded-xl text-sm font-semibold ${
-            tab === 'tagihan' ? 'bg-[#1931C4] text-white' : 'text-[#08174A] hover:bg-[#F4F7FF]'
+          className={`h-9 px-4 rounded-xl text-xs font-semibold transition ${
+            tab === 'tagihan' ? 'bg-blue-800 text-white' : 'text-slate-700 hover:bg-slate-50'
           }`}
         >
           Tagihan Iuran ({tagihan.length})
         </button>
         <button
           onClick={() => setTab('kas')}
-          className={`px-4 py-2 rounded-xl text-sm font-semibold ${
-            tab === 'kas' ? 'bg-[#1931C4] text-white' : 'text-[#08174A] hover:bg-[#F4F7FF]'
+          className={`h-9 px-4 rounded-xl text-xs font-semibold transition ${
+            tab === 'kas' ? 'bg-blue-800 text-white' : 'text-slate-700 hover:bg-slate-50'
           }`}
         >
-          Buku Kas Transparan ({kasList.length})
+          Buku Kas ({kasList.length})
         </button>
       </div>
 
-      <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+      <div className="space-y-2.5 md:rounded-2xl md:bg-white md:border md:border-slate-200/80 md:shadow-xs md:overflow-hidden">
         {loading ? (
-          <div className="py-12 text-center text-sm text-slate-500">Memuat data keuangan...</div>
+          <div className="py-12 text-center text-xs text-slate-500">Memuat data keuangan...</div>
         ) : tab === 'tagihan' ? (
           <>
-            {/* Mobile Bento Tagihan */}
-            <div className="md:hidden p-3.5 space-y-3">
-              {tagihan.map((t) => (
-                <div key={t.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <span className="inline-block rounded-md bg-[#A6D4FF]/60 px-2 py-0.5 text-[10px] font-extrabold text-[#08174A]">
-                        Periode {t.periode}
-                      </span>
-                      <div className="font-extrabold text-sm text-[#08174A] mt-1">{t.kepala_keluarga}</div>
-                      <div className="text-xs text-slate-500">{t.alamat}</div>
+            {/* Mobile Compact Tagihan Cards */}
+            <div className="md:hidden space-y-2.5">
+              {tagihan.map((t) => {
+                const isExpanded = expandedTagihanId === t.id;
+                return (
+                  <div key={t.id} className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-slate-900 truncate">{t.kepala_keluarga}</div>
+                        <div className="text-xs text-slate-500 truncate tabular-nums">
+                          {t.alamat} • {t.periode}
+                        </div>
+                      </div>
+                      <StatusBadge status={t.status} />
                     </div>
-                    <StatusBadge status={t.status} />
-                  </div>
 
-                  <div className="flex items-center justify-between gap-2 rounded-xl bg-white border border-slate-200/80 p-2.5">
-                    <div className="text-[11px] text-slate-500">
-                      Kas {formatRupiah(t.nominal_kas)} + Sampah {formatRupiah(t.nominal_sampah)} + Keamanan{' '}
-                      {formatRupiah(t.nominal_keamanan)}
-                    </div>
-                    <div className="text-sm font-extrabold text-[#08174A] shrink-0">
-                      {formatRupiah(t.total_tagihan)}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {t.bukti_bayar_url && (
-                      <a
-                        href={t.bukti_bayar_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#1931C4]"
-                      >
-                        Lihat Bukti
-                      </a>
-                    )}
-                    {t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi' && (
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                      <div className="text-sm font-bold text-slate-900 tabular-nums">
+                        {formatRupiah(t.total_tagihan)}
+                      </div>
                       <button
-                        onClick={() => setPayTarget(t)}
-                        className="inline-flex items-center gap-1 rounded-xl bg-[#1931C4] px-3 py-1.5 text-xs font-bold text-white"
+                        type="button"
+                        onClick={() => setExpandedTagihanId(isExpanded ? null : t.id)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700"
                       >
-                        <Upload className="h-3.5 w-3.5" /> Bayar / Upload
+                        <span>Detail Rincian</span>
+                        {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                       </button>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-50 border border-slate-200/60 p-2.5 text-center text-xs tabular-nums">
+                        <div>
+                          <div className="text-[11px] text-slate-500">Kas RT</div>
+                          <div className="font-semibold text-slate-900">{formatRupiah(t.nominal_kas)}</div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] text-slate-500">Sampah</div>
+                          <div className="font-semibold text-slate-900">{formatRupiah(t.nominal_sampah)}</div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] text-slate-500">Keamanan</div>
+                          <div className="font-semibold text-slate-900">{formatRupiah(t.nominal_keamanan)}</div>
+                        </div>
+                      </div>
                     )}
-                    {isBendahara && t.status !== 'Lunas' && (
-                      <>
-                        <button
-                          onClick={() => handleVerifyTagihan(t.id, 'lunas')}
-                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
-                        >
-                          <CheckCircle className="h-3.5 w-3.5" /> Lunas
-                        </button>
-                        {t.status === 'Menunggu Verifikasi' && (
-                          <button
-                            onClick={() => handleVerifyTagihan(t.id, 'tolak')}
-                            className="inline-flex items-center gap-1 rounded-xl bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700"
+
+                    {(t.bukti_bayar_url ||
+                      (t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi') ||
+                      (isBendahara && t.status !== 'Lunas')) && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {t.bukti_bayar_url && (
+                          <a
+                            href={t.bukti_bayar_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-blue-700 inline-flex items-center"
                           >
-                            <XCircle className="h-3.5 w-3.5" /> Tolak
+                            Lihat Bukti
+                          </a>
+                        )}
+                        {t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi' && (
+                          <button
+                            onClick={() => setPayTarget(t)}
+                            className="flex-1 h-9 px-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5"
+                          >
+                            <Upload className="h-3.5 w-3.5" /> Bayar / Upload
                           </button>
                         )}
-                      </>
+                        {isBendahara && t.status !== 'Lunas' && (
+                          <>
+                            <button
+                              onClick={() => handleVerifyTagihan(t.id, 'lunas')}
+                              className="h-9 px-3 rounded-xl bg-emerald-600 text-xs font-semibold text-white inline-flex items-center gap-1"
+                            >
+                              <CheckCircle className="h-3.5 w-3.5" /> Lunas
+                            </button>
+                            {t.status === 'Menunggu Verifikasi' && (
+                              <button
+                                onClick={() => handleVerifyTagihan(t.id, 'tolak')}
+                                className="h-9 px-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 inline-flex items-center gap-1"
+                              >
+                                <XCircle className="h-3.5 w-3.5" /> Tolak
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
                     )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">

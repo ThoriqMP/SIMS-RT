@@ -91,24 +91,28 @@ export function SuratPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="space-y-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Layanan Persuratan Digital (E-Surat)</h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+            Layanan Persuratan Digital (E-Surat)
+          </h1>
+          <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
             Pengajuan surat mandiri, penomoran otomatis sekretariat, serta pengesahan tanda tangan QR Code Ketua RT.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className={isSekretaris ? 'grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap' : 'flex'}>
           <button
             onClick={() => {
               setModalMode('Keluar');
               setShowModal(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1931C4] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#08174A] shadow-xs"
+            className={`h-10 px-3.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition ${
+              !isSekretaris ? 'w-full sm:w-auto' : ''
+            }`}
           >
-            <FilePlus2 className="h-4 w-4" /> Ajukan Surat Baru
+            <FilePlus2 className="h-4 w-4 shrink-0" /> Ajukan Surat Baru
           </button>
           {isSekretaris && (
             <button
@@ -116,7 +120,7 @@ export function SuratPage() {
                 setModalMode('Masuk');
                 setShowModal(true);
               }}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="h-10 px-3.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"
             >
               + Catat Surat Masuk
             </button>
@@ -124,87 +128,95 @@ export function SuratPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+      <div className="space-y-2.5 md:rounded-2xl md:bg-white md:border md:border-slate-200/80 md:shadow-xs md:overflow-hidden">
         {loading ? (
-          <div className="py-12 text-center text-sm text-slate-500">Memuat daftar surat...</div>
+          <div className="py-12 text-center text-xs text-slate-500">Memuat daftar surat...</div>
         ) : (
           <>
-            {/* Mobile Bento Cards */}
-            <div className="md:hidden p-3.5 space-y-3">
+            {/* Mobile Compact Structured Cards */}
+            <div className="md:hidden space-y-2.5">
               {items.map((s) => (
-                <div key={s.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <span className="inline-block rounded-md bg-[#A6D4FF]/60 px-2 py-0.5 text-[10px] font-extrabold text-[#08174A]">
-                        {s.arah} • {s.tanggal_surat}
+                <div key={s.id} className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5">
+                  {/* Card Header */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 tabular-nums">
+                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
+                        {s.arah}
                       </span>
-                      <div className="font-extrabold text-sm text-[#08174A] mt-1">{s.jenis_surat}</div>
-                      <div className="font-mono text-[11px] text-slate-500">{s.nomor_surat || 'Belum bernomor'}</div>
+                      <span>{s.tanggal_surat}</span>
                     </div>
                     <StatusBadge status={s.status} />
                   </div>
 
-                  <div className="grid grid-cols-1 gap-1.5 rounded-xl bg-white border border-slate-200/80 p-2.5 text-xs">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase text-slate-400">Pemohon / Pengirim: </span>
-                      <span className="font-semibold text-slate-800">{s.nama_pemohon || s.pengirim_asal || '-'}</span>
+                  {/* Card Body */}
+                  <div className="space-y-1">
+                    <h2 className="text-sm font-semibold text-slate-900 leading-snug">{s.jenis_surat}</h2>
+                    <div className="text-xs text-slate-500 tabular-nums truncate">
+                      Pemohon: {s.nama_pemohon || s.pengirim_asal || '-'} • {s.nomor_surat || 'Belum bernomor'}
                     </div>
-                    <div className="text-slate-600">{s.keperluan}</div>
+                    <p className="text-xs text-slate-600 line-clamp-1">{s.keperluan}</p>
                     {s.catatan_penolakan && (
-                      <div className="text-rose-600 font-medium">Catatan: {s.catatan_penolakan}</div>
+                      <div className="text-xs text-rose-600 font-medium">Catatan: {s.catatan_penolakan}</div>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    {isSekretaris && s.status === 'Menunggu' && (
-                      <>
-                        <button
-                          onClick={() => handleVerifikasi(s.id, 'verifikasi')}
-                          className="inline-flex items-center gap-1 rounded-xl bg-[#6C8EFF] px-3 py-1.5 text-xs font-bold text-[#08174A]"
-                        >
-                          <Check className="h-3.5 w-3.5" /> Verifikasi
-                        </button>
-                        <button
-                          onClick={() => handleVerifikasi(s.id, 'tolak')}
-                          className="inline-flex items-center gap-1 rounded-xl bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700"
-                        >
-                          <XCircle className="h-3.5 w-3.5" /> Tolak
-                        </button>
-                      </>
-                    )}
-                    {isKetua && (s.status === 'Diverifikasi' || s.status === 'Menunggu') && (
-                      <button
-                        onClick={() => handleSetujui(s.id, 'setujui')}
-                        className="inline-flex items-center gap-1 rounded-xl bg-[#1931C4] px-3 py-1.5 text-xs font-bold text-white"
-                      >
-                        <QrCode className="h-3.5 w-3.5" /> Setujui &amp; TTD QR
-                      </button>
-                    )}
-                    {s.status === 'Disetujui' && s.arah === 'Keluar' && (
-                      <>
-                        <a
-                          href={getAuthFileUrl(`/surat/${s.id}/pdf`)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-xl bg-[#08174A] px-3 py-1.5 text-xs font-bold text-white"
-                        >
-                          <Download className="h-3.5 w-3.5" /> Unduh PDF
-                        </a>
-                        {s.qr_token && (
-                          <Link
-                            to={`/verifikasi/${s.qr_token}`}
-                            className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+                  {/* Card Footer Actions */}
+                  {((isSekretaris && s.status === 'Menunggu') ||
+                    (isKetua && (s.status === 'Diverifikasi' || s.status === 'Menunggu')) ||
+                    (s.status === 'Disetujui' && s.arah === 'Keluar')) && (
+                    <div className="pt-2 border-t border-slate-100 space-y-2">
+                      {isSekretaris && s.status === 'Menunggu' && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => handleVerifikasi(s.id, 'verifikasi')}
+                            className="h-9 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
                           >
-                            <QrCode className="h-3.5 w-3.5" /> Cek QR
-                          </Link>
-                        )}
-                      </>
-                    )}
-                  </div>
+                            <Check className="h-3.5 w-3.5" /> Verifikasi
+                          </button>
+                          <button
+                            onClick={() => handleVerifikasi(s.id, 'tolak')}
+                            className="h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold inline-flex items-center justify-center gap-1"
+                          >
+                            <XCircle className="h-3.5 w-3.5" /> Tolak
+                          </button>
+                        </div>
+                      )}
+                      {isKetua && (s.status === 'Diverifikasi' || s.status === 'Menunggu') && (
+                        <button
+                          onClick={() => handleSetujui(s.id, 'setujui')}
+                          className="w-full h-9 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                        >
+                          <QrCode className="h-3.5 w-3.5" /> Setujui &amp; TTD QR
+                        </button>
+                      )}
+                      {s.status === 'Disetujui' && s.arah === 'Keluar' && (
+                        <div className={s.qr_token ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1'}>
+                          <a
+                            href={getAuthFileUrl(`/surat/${s.id}/pdf`)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="h-9 rounded-xl bg-slate-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                          >
+                            <Download className="h-3.5 w-3.5" /> Unduh PDF
+                          </a>
+                          {s.qr_token && (
+                            <Link
+                              to={`/verifikasi/${s.qr_token}`}
+                              className="h-9 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                            >
+                              <QrCode className="h-3.5 w-3.5" /> Cek QR
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
               {items.length === 0 && (
-                <div className="py-8 text-center text-sm text-slate-500">Belum ada pengajuan surat.</div>
+                <div className="rounded-2xl border border-slate-200/80 bg-white py-10 text-center text-xs text-slate-500">
+                  Belum ada pengajuan surat.
+                </div>
               )}
             </div>
 

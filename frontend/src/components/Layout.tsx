@@ -258,7 +258,7 @@ export function Layout() {
               ? 'p-0 lg:p-8 pb-6 lg:pb-10'
               : isProfilRoute
                 ? 'p-0 lg:p-8 pb-28 lg:pb-10'
-                : 'p-3.5 sm:p-5 lg:p-8 pb-28 lg:pb-10'
+                : 'px-4 pt-3 pb-28 sm:p-5 lg:p-8 lg:pb-10'
           }`}
         >
           <Outlet />
