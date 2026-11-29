@@ -8,6 +8,7 @@ import { PengurusPage } from './pages/PengurusPage';
 import { GaleriPage } from './pages/GaleriPage';
 import { GaleriCreatePage } from './pages/GaleriCreatePage';
 import { LoginPage } from './pages/LoginPage';
+import { RegisterInvitePage } from './pages/RegisterInvitePage';
 import { VerifikasiPage } from './pages/VerifikasiPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { KependudukanPage } from './pages/KependudukanPage';
@@ -47,6 +48,7 @@ export function App() {
               <Route path="/pengurus" element={<PengurusPage />} />
               <Route path="/galeri" element={<GaleriPage />} />
               <Route path="/login" element={<LoginPage />} />
+            <Route path="/register-invite" element={<RegisterInvitePage />} />
               <Route path="/verifikasi/:token" element={<VerifikasiPage />} />
 
               <Route

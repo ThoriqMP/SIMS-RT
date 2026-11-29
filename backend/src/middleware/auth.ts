@@ -6,8 +6,10 @@ import { getDb } from '../db/database';
 import { decryptJson, encryptJson } from '../services/crypto';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'simrt-secret-key-2026-dev';
+const JWT_INVITE_SECRET = process.env.JWT_INVITE_SECRET || `${JWT_SECRET}:global-invite-v1`;
 const JWT_ISSUER = 'sim-rt-api';
 const JWT_AUDIENCE = 'sim-rt-client';
+const JWT_INVITE_AUDIENCE = 'sim-rt-invite';
 const JWT_AAD = 'simrt-jwt-v1';
 
 export interface AuthRequest extends Request {
@@ -135,4 +137,42 @@ export function maskNikOrKk(value: string | null | undefined): string {
   if (!value) return '-';
   if (value.length <= 6) return '******';
   return `${value.slice(0, 4)}********${value.slice(-4)}`;
+}
+
+export const INVITE_PURPOSE = 'GLOBAL_WARGA_INVITATION';
+
+export interface InviteJwtPayload {
+  jti: string;
+  purpose: string;
+  iat?: number;
+  exp?: number;
+}
+
+export function signInviteToken(jti: string, expiresInSeconds: number): string {
+  return jwt.sign(
+    {
+      jti,
+      purpose: INVITE_PURPOSE,
+    },
+    JWT_INVITE_SECRET,
+    {
+      algorithm: 'HS256',
+      expiresIn: expiresInSeconds,
+      issuer: JWT_ISSUER,
+      audience: JWT_INVITE_AUDIENCE,
+    }
+  );
+}
+
+export function verifyInviteToken(token: string): InviteJwtPayload {
+  const decoded = jwt.verify(token, JWT_INVITE_SECRET, {
+    algorithms: ['HS256'],
+    issuer: JWT_ISSUER,
+    audience: JWT_INVITE_AUDIENCE,
+  }) as InviteJwtPayload;
+
+  if (!decoded || decoded.purpose !== INVITE_PURPOSE || !decoded.jti) {
+    throw new Error('Token undangan tidak valid.');
+  }
+  return decoded;
 }

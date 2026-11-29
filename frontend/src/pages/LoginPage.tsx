@@ -1,22 +1,16 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, KeyRound, UserPlus } from 'lucide-react';
+import { ArrowLeft, KeyRound, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from '../components/BrandLogo';
 
 export function LoginPage() {
-  const { login, register } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [regNama, setRegNama] = useState('');
-  const [regNik, setRegNik] = useState('');
-  const [regWa, setRegWa] = useState('');
-  const [regPass, setRegPass] = useState('');
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -28,35 +22,6 @@ export function LoginPage() {
       navigate('/dasbor');
     } catch (err: any) {
       setError(err.message || 'Gagal masuk.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setNotice('');
-    setLoading(true);
-    try {
-      const res = await register({
-        nama: regNama,
-        nik: regNik || undefined,
-        no_wa: regWa || undefined,
-        password: regPass,
-      });
-      if (res.pendingReview) {
-        setNotice(res.message);
-        setRegNama('');
-        setRegNik('');
-        setRegWa('');
-        setRegPass('');
-        setMode('login');
-      } else {
-        navigate('/dasbor');
-      }
-    } catch (err: any) {
-      setError(err.message || 'Gagal mendaftar.');
     } finally {
       setLoading(false);
     }
@@ -107,138 +72,64 @@ export function LoginPage() {
             </Link>
           </div>
 
-          <div className="flex rounded-xl bg-[#F4F7FF] p-1 mb-6 border border-[#A6D4FF]/60">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setError('');
-              }}
-              className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-sm font-semibold transition ${
-                mode === 'login' ? 'bg-[#08174A] text-white shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              <KeyRound className="h-4 w-4" /> Masuk
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('register');
-                setError('');
-                setNotice('');
-              }}
-              className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-sm font-semibold transition ${
-                mode === 'register' ? 'bg-[#08174A] text-white shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              <UserPlus className="h-4 w-4" /> Daftar Warga
-            </button>
+          <div className="mb-6">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold text-[#1931C4] mb-2">
+              <KeyRound className="h-3.5 w-3.5" /> MASUK AKUN TERDAFTAR
+            </div>
+            <h2 className="text-xl font-extrabold text-[#08174A]">Masuk ke SIM-RT</h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Gunakan NIK atau Nomor WhatsApp yang telah terdaftar.
+            </p>
           </div>
 
-          {notice && (
-            <div className="mb-5 rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 text-sm text-amber-900 font-medium leading-relaxed">
-              <div className="font-bold mb-1">Pendaftaran Menunggu Peninjauan Pengurus RT</div>
-              <div>{notice}</div>
-            </div>
-          )}
-
           {error && (
-            <div className="mb-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700 font-medium leading-relaxed">
+            <div className="mb-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700 font-medium">
               {error}
             </div>
           )}
 
-          {mode === 'login' ? (
-            <form onSubmit={handleLogin} className="space-y-5">
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                  NIK atau Nomor WhatsApp
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Contoh: 081234567804 atau 16 digit NIK"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#1931C4] focus:outline-none"
-                />
-              </div>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                No. WhatsApp atau NIK
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Contoh: 081234567804 atau 16 digit NIK"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#1931C4] focus:outline-none"
+              />
+            </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
-                <input
-                  type="password"
-                  required
-                  placeholder="Masukkan kata sandi"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#1931C4] focus:outline-none"
-                />
-              </div>
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+              <input
+                type="password"
+                required
+                placeholder="Masukkan kata sandi"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#1931C4] focus:outline-none"
+              />
+            </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-xl bg-[#1931C4] py-3 text-sm font-bold text-white hover:bg-[#08174A] transition disabled:opacity-50 mt-1"
-              >
-                {loading ? 'Memproses...' : 'Masuk ke SIM-RT'}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleRegister} className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Sesuai KTP"
-                  value={regNama}
-                  onChange={(e) => setRegNama(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#1931C4] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">NIK (16 Digit)</label>
-                <input
-                  type="text"
-                  placeholder="Opsional jika menggunakan No. WhatsApp"
-                  value={regNik}
-                  onChange={(e) => setRegNik(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#1931C4] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Nomor WhatsApp</label>
-                <input
-                  type="text"
-                  placeholder="08xxxxxxxxxx"
-                  value={regWa}
-                  onChange={(e) => setRegWa(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#1931C4] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  placeholder="Minimal 6 karakter"
-                  value={regPass}
-                  onChange={(e) => setRegPass(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#1931C4] focus:outline-none"
-                />
-              </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-[#1931C4] py-3 text-sm font-bold text-white hover:bg-[#08174A] transition disabled:opacity-50 mt-1 cursor-pointer"
+            >
+              {loading ? 'Memproses...' : 'Masuk ke SIM-RT'}
+            </button>
+          </form>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-xl bg-[#1931C4] py-3 text-sm font-bold text-white hover:bg-[#08174A] transition disabled:opacity-50 mt-1"
-              >
-                {loading ? 'Mendaftarkan...' : 'Daftar Akun Warga'}
-              </button>
-            </form>
-          )}
+          <div className="mt-6 rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 flex items-start gap-2.5">
+            <ShieldCheck className="h-4 w-4 text-[#1931C4] shrink-0 mt-0.5" />
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Pendaftaran warga baru kini dilakukan melalui <strong>Tautan Undangan Resmi</strong> yang dibagikan oleh Pengurus RT 003.
+            </p>
+          </div>
         </div>
       </div>
     </div>

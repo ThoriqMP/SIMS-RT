@@ -143,3 +143,54 @@ export function securityResponseHeaders(_req: Request, res: Response, next: Next
   }
   next();
 }
+
+/**
+ * In-memory sliding-window rate limiter per client IP + route key.
+ */
+export function createRateLimiter(options: {
+  windowMs: number;
+  max: number;
+  keyPrefix: string;
+  message?: string;
+}) {
+  const hits = new Map<string, number[]>();
+
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const key = `${options.keyPrefix}:${ip}`;
+    const now = Date.now();
+    const cutoff = now - options.windowMs;
+
+    const recent = (hits.get(key) || []).filter((ts) => ts > cutoff);
+    if (recent.length >= options.max) {
+      res.status(429).json({
+        error:
+          options.message ||
+          'Terlalu banyak permintaan dari alamat IP Anda. Silakan tunggu beberapa saat lagi.',
+      });
+      return;
+    }
+
+    recent.push(now);
+    hits.set(key, recent);
+    next();
+  };
+}
+
+export function sanitizeText(value: unknown, maxLength = 120): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\u0000-\u001F\u007F<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+export function normalizeWa(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  let digits = value.replace(/\D/g, '');
+  if (digits.startsWith('62')) {
+    digits = `0${digits.slice(2)}`;
+  }
+  return digits;
+}

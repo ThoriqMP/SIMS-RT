@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Clock, Plus, Search, ShieldAlert, UserCog, X } from 'lucide-react';
+import { Ban, Check, Clock, Copy, Link2, Plus, Search, ShieldAlert, UserCog, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, getCachedApi, roleLabel } from '../lib/api';
 import { ApprovalStatus, UserRole } from '../types';
@@ -67,6 +67,15 @@ export function ManajemenPenggunaPage() {
   });
   const [submitting, setSubmitting] = useState(false);
 
+  // Global Invite Link state
+  const [invites, setInvites] = useState<any[]>([]);
+  const [inviteHours, setInviteHours] = useState<1 | 6 | 24 | 72>(24);
+  const [inviteLabel, setInviteLabel] = useState('');
+  const [inviteMaxUses, setInviteMaxUses] = useState('');
+  const [creatingInvite, setCreatingInvite] = useState(false);
+  const [generatedInviteUrl, setGeneratedInviteUrl] = useState('');
+  const [copiedInvite, setCopiedInvite] = useState(false);
+
   const loadData = async () => {
     if (!canManage) return;
     const qs = new URLSearchParams();
@@ -80,13 +89,15 @@ export function ManajemenPenggunaPage() {
     }
     setError('');
     try {
-      const [uRes, wRes] = await Promise.all([
+      const [uRes, wRes, invRes] = await Promise.all([
         apiFetch<{ items: ManagedUser[]; pendingCount: number }>(usersPath),
         apiFetch<{ items: WargaOption[] }>('/kependudukan/warga'),
+        apiFetch<{ items: any[] }>('/auth/invites'),
       ]);
       setUsers(uRes.items || []);
       setPendingCount(uRes.pendingCount || 0);
       setWargaOptions(wRes.items || []);
+      setInvites(invRes.items || []);
     } catch (err: any) {
       setError(err.message || 'Gagal memuat daftar pengguna.');
     } finally {
@@ -238,6 +249,52 @@ export function ManajemenPenggunaPage() {
     );
   };
 
+  const handleCreateInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setCreatingInvite(true);
+    setCopiedInvite(false);
+    try {
+      const res = await apiFetch<{ url: string }>('/auth/invites', {
+        method: 'POST',
+        body: JSON.stringify({
+          duration_hours: inviteHours,
+          label: inviteLabel.trim() || null,
+          max_uses: inviteMaxUses.trim() ? Number(inviteMaxUses) : null,
+        }),
+      });
+      setGeneratedInviteUrl(res.url);
+      setInviteLabel('');
+      setInviteMaxUses('');
+      loadData();
+    } catch (err: any) {
+      setError(err.message || 'Gagal membuat tautan undangan.');
+    } finally {
+      setCreatingInvite(false);
+    }
+  };
+
+  const handleRevokeInvite = async (id: number) => {
+    if (!confirm('Cabut tautan undangan ini? Warga tidak akan bisa mendaftar lagi menggunakan tautan tersebut.')) return;
+    try {
+      await apiFetch(`/auth/invites/${id}/revoke`, { method: 'POST' });
+      loadData();
+    } catch (err: any) {
+      setError(err.message || 'Gagal mencabut tautan undangan.');
+    }
+  };
+
+  const handleCopyInvite = async () => {
+    if (!generatedInviteUrl) return;
+    try {
+      await navigator.clipboard.writeText(generatedInviteUrl);
+      setCopiedInvite(true);
+      setTimeout(() => setCopiedInvite(false), 2000);
+    } catch {
+      // ignore clipboard fallback
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -253,6 +310,142 @@ export function ManajemenPenggunaPage() {
         >
           <Plus className="h-4 w-4" /> Tambah Akun
         </button>
+      </div>
+
+      {/* Global Multi-Use JWT Invite Generator */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-[#08174A] flex items-center gap-2">
+              <Link2 className="h-4 w-4 text-[#1931C4]" />
+              Tautan Undangan Warga (Global Signed JWT)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Buat satu tautan pendaftaran resmi yang dapat digunakan banyak warga baru selama masa berlaku aktif.
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleCreateInvite} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <div className="sm:col-span-3">
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Masa Berlaku</label>
+            <select
+              value={inviteHours}
+              onChange={(e) => setInviteHours(Number(e.target.value) as 1 | 6 | 24 | 72)}
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white"
+            >
+              <option value={1}>1 Jam</option>
+              <option value={6}>6 Jam</option>
+              <option value={24}>24 Jam</option>
+              <option value={72}>72 Jam</option>
+            </select>
+          </div>
+          <div className="sm:col-span-4">
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Catatan (Opsional)</label>
+            <input
+              type="text"
+              value={inviteLabel}
+              onChange={(e) => setInviteLabel(e.target.value)}
+              placeholder="Contoh: Undangan Warga Blok A-D"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Maks. Kuota</label>
+            <input
+              type="number"
+              min={1}
+              max={10000}
+              value={inviteMaxUses}
+              onChange={(e) => setInviteMaxUses(e.target.value)}
+              placeholder="Tak terbatas"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <button
+              type="submit"
+              disabled={creatingInvite}
+              className="w-full rounded-xl bg-blue-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-900 transition disabled:opacity-50 cursor-pointer"
+            >
+              {creatingInvite ? 'Membuat...' : 'Buat Tautan Undangan'}
+            </button>
+          </div>
+        </form>
+
+        {generatedInviteUrl && (
+          <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2.5 justify-between">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-bold text-blue-900">Tautan Undangan Siap Dibagikan:</p>
+              <p className="text-xs text-blue-800 truncate font-mono mt-0.5">{generatedInviteUrl}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyInvite}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-900 shrink-0 cursor-pointer"
+            >
+              {copiedInvite ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedInvite ? 'Tersalin' : 'Salin Tautan'}
+            </button>
+          </div>
+        )}
+
+        {invites.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            {invites.slice(0, 4).map((inv) => {
+              const isExpired = new Date(inv.expires_at).getTime() <= Date.now();
+              const isFull = inv.max_uses !== null && inv.used_count >= inv.max_uses;
+              const isRevoked = Boolean(inv.revoked_at);
+              const isActive = !isExpired && !isFull && !isRevoked;
+
+              return (
+                <div
+                  key={inv.id}
+                  className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">
+                      {inv.label || `Undangan #${inv.id}`}
+                    </p>
+                    <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
+                      Terpakai: {inv.used_count}
+                      {inv.max_uses !== null ? ` / ${inv.max_uses}` : ' (tanpa batas)'} • Exp:{' '}
+                      {new Date(inv.expires_at).toLocaleString('id-ID', {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        isActive
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : isRevoked
+                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                            : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {isRevoked ? 'Dicabut' : isExpired ? 'Kedaluwarsa' : isFull ? 'Penuh' : 'Aktif'}
+                    </span>
+                    {isActive && (
+                      <button
+                        type="button"
+                        onClick={() => handleRevokeInvite(inv.id)}
+                        title="Cabut Tautan"
+                        className="rounded-lg border border-rose-200 bg-white p-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      >
+                        <Ban className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Filter Tabs & Search */}

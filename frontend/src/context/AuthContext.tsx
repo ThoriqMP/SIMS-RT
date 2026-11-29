@@ -2,12 +2,6 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { apiFetch, getToken, setToken } from '../lib/api';
 import { RtSettings, User } from '../types';
 
-export interface RegisterResult {
-  pendingReview: boolean;
-  message: string;
-  linkedWarga: boolean;
-}
-
 interface AuthContextValue {
   user: User | null;
   warga: Record<string, any> | null;
@@ -17,7 +11,6 @@ interface AuthContextValue {
   showDemoNotice: boolean;
   dismissDemoNotice: () => void;
   login: (identifier: string, password: string) => Promise<void>;
-  register: (payload: { nik?: string; no_wa?: string; nama: string; password: string }) => Promise<RegisterResult>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
 }
@@ -79,34 +72,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setShowDemoNotice(true);
   };
 
-  const register = async (payload: { nik?: string; no_wa?: string; nama: string; password: string }) => {
-    const data = await apiFetch<{
-      token?: string;
-      user: User;
-      linkedWarga: boolean;
-      pendingReview?: boolean;
-      message?: string;
-    }>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-
-    if (data.pendingReview || !data.token) {
-      return {
-        pendingReview: true,
-        message:
-          data.message ||
-          'Pendaftaran berhasil dikirim dan sedang ditinjau oleh Pengurus RT sebelum dapat digunakan untuk masuk.',
-        linkedWarga: Boolean(data.linkedWarga),
-      };
-    }
-
-    setToken(data.token);
-    setUser(data.user);
-    await refreshProfile();
-    return { pendingReview: false, message: '', linkedWarga: Boolean(data.linkedWarga) };
-  };
-
   const logout = () => {
     setToken(null);
     setUser(null);
@@ -126,7 +91,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         showDemoNotice,
         dismissDemoNotice,
         login,
-        register,
         logout,
         refreshProfile,
       }}

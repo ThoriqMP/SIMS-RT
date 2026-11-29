@@ -41,14 +41,15 @@ export async function initSchema(db: DbClient): Promise<void> {
 
       CREATE TABLE IF NOT EXISTS warga (
         id SERIAL PRIMARY KEY,
-        kk_id INTEGER NOT NULL REFERENCES kartu_keluarga(id) ON DELETE CASCADE,
+        kk_id INTEGER REFERENCES kartu_keluarga(id) ON DELETE CASCADE,
         nik TEXT NOT NULL UNIQUE,
         nama_lengkap TEXT NOT NULL,
         jenis_kelamin TEXT NOT NULL CHECK (jenis_kelamin IN ('L', 'P')),
-        tempat_lahir TEXT NOT NULL,
+        tempat_lahir TEXT NOT NULL DEFAULT '',
         tanggal_lahir TEXT NOT NULL,
         agama TEXT NOT NULL DEFAULT 'Islam',
         pekerjaan TEXT NOT NULL DEFAULT 'Karyawan Swasta',
+        status_nikah TEXT CHECK (status_nikah IN ('BELUM_KAWIN', 'KAWIN', 'CERAI_HIDUP', 'CERAI_MATI')),
         hubungan_keluarga TEXT NOT NULL DEFAULT 'Kepala Keluarga',
         no_wa TEXT DEFAULT '',
         status_hidup TEXT NOT NULL CHECK (status_hidup IN ('Hidup', 'Meninggal', 'Pindah')) DEFAULT 'Hidup',
@@ -242,11 +243,25 @@ export async function initSchema(db: DbClient): Promise<void> {
         created_at TEXT NOT NULL DEFAULT to_char(now(), 'YYYY-MM-DD HH24:MI:SS')
       );
 
+      CREATE TABLE IF NOT EXISTS registration_invites (
+        id SERIAL PRIMARY KEY,
+        jti VARCHAR(36) NOT NULL UNIQUE,
+        label VARCHAR(100),
+        created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        max_uses INTEGER,
+        used_count INTEGER NOT NULL DEFAULT 0,
+        expires_at TEXT NOT NULL,
+        revoked_at TEXT,
+        created_at TEXT NOT NULL DEFAULT to_char(now(), 'YYYY-MM-DD HH24:MI:SS')
+      );
+
       ALTER TABLE users ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'APPROVED';
       ALTER TABLE users ADD COLUMN IF NOT EXISTS review_note TEXT DEFAULT '';
       ALTER TABLE users ADD COLUMN IF NOT EXISTS reviewed_by INTEGER;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS reviewed_at TEXT;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS foto_url TEXT DEFAULT '';
+      ALTER TABLE warga ALTER COLUMN kk_id DROP NOT NULL;
+      ALTER TABLE warga ADD COLUMN IF NOT EXISTS status_nikah TEXT;
     `);
     return;
   }
@@ -291,14 +306,15 @@ export async function initSchema(db: DbClient): Promise<void> {
 
     CREATE TABLE IF NOT EXISTS warga (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      kk_id INTEGER NOT NULL,
+      kk_id INTEGER,
       nik TEXT NOT NULL UNIQUE,
       nama_lengkap TEXT NOT NULL,
       jenis_kelamin TEXT NOT NULL CHECK (jenis_kelamin IN ('L', 'P')),
-      tempat_lahir TEXT NOT NULL,
+      tempat_lahir TEXT NOT NULL DEFAULT '',
       tanggal_lahir TEXT NOT NULL,
       agama TEXT NOT NULL DEFAULT 'Islam',
       pekerjaan TEXT NOT NULL DEFAULT 'Karyawan Swasta',
+      status_nikah TEXT CHECK (status_nikah IN ('BELUM_KAWIN', 'KAWIN', 'CERAI_HIDUP', 'CERAI_MATI')),
       hubungan_keluarga TEXT NOT NULL DEFAULT 'Kepala Keluarga',
       no_wa TEXT DEFAULT '',
       status_hidup TEXT NOT NULL CHECK (status_hidup IN ('Hidup', 'Meninggal', 'Pindah')) DEFAULT 'Hidup',
@@ -507,6 +523,19 @@ export async function initSchema(db: DbClient): Promise<void> {
       created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
       FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
     );
+
+    CREATE TABLE IF NOT EXISTS registration_invites (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      jti TEXT NOT NULL UNIQUE,
+      label TEXT,
+      created_by INTEGER NOT NULL,
+      max_uses INTEGER,
+      used_count INTEGER NOT NULL DEFAULT 0,
+      expires_at TEXT NOT NULL,
+      revoked_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+      FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
+    );
   `);
 
   const cols = await db.all<{ name: string }>('PRAGMA table_info(rt_settings)');
@@ -540,5 +569,40 @@ export async function initSchema(db: DbClient): Promise<void> {
   }
   if (!userColNames.has('foto_url')) {
     await db.exec("ALTER TABLE users ADD COLUMN foto_url TEXT DEFAULT ''");
+  }
+
+  const wargaCols = await db.all<{ name: string; notnull: number }>('PRAGMA table_info(warga)');
+  const wargaColNames = new Set(wargaCols.map((c) => c.name));
+  if (!wargaColNames.has('status_nikah')) {
+    await db.exec('ALTER TABLE warga ADD COLUMN status_nikah TEXT');
+  }
+  const kkIdCol = wargaCols.find((c) => c.name === 'kk_id');
+  if (kkIdCol && kkIdCol.notnull === 1) {
+    await db.exec('PRAGMA foreign_keys = OFF;');
+    await db.exec(`
+      CREATE TABLE warga_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kk_id INTEGER,
+        nik TEXT NOT NULL UNIQUE,
+        nama_lengkap TEXT NOT NULL,
+        jenis_kelamin TEXT NOT NULL CHECK (jenis_kelamin IN ('L', 'P')),
+        tempat_lahir TEXT NOT NULL DEFAULT '',
+        tanggal_lahir TEXT NOT NULL,
+        agama TEXT NOT NULL DEFAULT 'Islam',
+        pekerjaan TEXT NOT NULL DEFAULT 'Karyawan Swasta',
+        status_nikah TEXT CHECK (status_nikah IN ('BELUM_KAWIN', 'KAWIN', 'CERAI_HIDUP', 'CERAI_MATI')),
+        hubungan_keluarga TEXT NOT NULL DEFAULT 'Kepala Keluarga',
+        no_wa TEXT DEFAULT '',
+        status_hidup TEXT NOT NULL CHECK (status_hidup IN ('Hidup', 'Meninggal', 'Pindah')) DEFAULT 'Hidup',
+        created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+        FOREIGN KEY (kk_id) REFERENCES kartu_keluarga(id) ON DELETE CASCADE
+      );
+      INSERT INTO warga_new (id, kk_id, nik, nama_lengkap, jenis_kelamin, tempat_lahir, tanggal_lahir, agama, pekerjaan, status_nikah, hubungan_keluarga, no_wa, status_hidup, created_at, updated_at)
+      SELECT id, kk_id, nik, nama_lengkap, jenis_kelamin, tempat_lahir, tanggal_lahir, agama, pekerjaan, status_nikah, hubungan_keluarga, no_wa, status_hidup, created_at, updated_at FROM warga;
+      DROP TABLE warga;
+      ALTER TABLE warga_new RENAME TO warga;
+    `);
+    await db.exec('PRAGMA foreign_keys = ON;');
   }
 }

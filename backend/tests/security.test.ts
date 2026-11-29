@@ -7,8 +7,8 @@ import {
   encryptAES256GCM,
   encryptJson,
 } from '../src/services/crypto';
-import { signToken } from '../src/middleware/auth';
-import { validateRequestHeaders } from '../src/middleware/security';
+import { signInviteToken, signToken, verifyInviteToken } from '../src/middleware/auth';
+import { normalizeWa, sanitizeText, validateRequestHeaders } from '../src/middleware/security';
 
 function runHeaderMiddleware(headers: Record<string, string>) {
   let statusCode = 200;
@@ -115,4 +115,29 @@ test('validateRequestHeaders allows known headers and blocks unrecognized or dan
   });
   assert.equal(oversized.calledNext, false);
   assert.equal(oversized.statusCode, 431);
+});
+
+test('Invite JWT signs with GLOBAL_WARGA_INVITATION purpose and rejects login JWTs', () => {
+  const inviteJwt = signInviteToken('11111111-2222-4333-8444-555555555555', 3600);
+  const decoded = verifyInviteToken(inviteJwt);
+  assert.equal(decoded.jti, '11111111-2222-4333-8444-555555555555');
+  assert.equal(decoded.purpose, 'GLOBAL_WARGA_INVITATION');
+
+  // Login JWT must not pass invite verification
+  const loginJwt = signToken({
+    id: 1,
+    warga_id: 1,
+    kk_id: 1,
+    nik: '3273010101620001',
+    no_wa: '081234567801',
+    nama: 'H. Budi Santoso',
+    role: 'KETUA_RT',
+    foto_url: '',
+  });
+  assert.throws(() => verifyInviteToken(loginJwt));
+});
+
+test('sanitizeText and normalizeWa clean input safely', () => {
+  assert.equal(sanitizeText('  <script>Budi\0  Santoso</script>  '), 'scriptBudi Santoso/script');
+  assert.equal(normalizeWa('+62 812-3456-7890'), '081234567890');
 });
