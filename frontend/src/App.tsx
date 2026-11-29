@@ -4,8 +4,11 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { LandingPage } from './pages/LandingPage';
 import { PengumumanPage } from './pages/PengumumanPage';
+import { PengumumanDetailPage } from './pages/PengumumanDetailPage';
+import { PengumumanCreatePage } from './pages/PengumumanCreatePage';
 import { PengurusPage } from './pages/PengurusPage';
 import { GaleriPage } from './pages/GaleriPage';
+import { GaleriDetailPage } from './pages/GaleriDetailPage';
 import { GaleriCreatePage } from './pages/GaleriCreatePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterInvitePage } from './pages/RegisterInvitePage';
@@ -45,8 +48,11 @@ export function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/pengumuman" element={<PengumumanPage />} />
+              <Route path="/pengumuman/tambah" element={<PengumumanCreatePage />} />
+              <Route path="/pengumuman/:id" element={<PengumumanDetailPage />} />
               <Route path="/pengurus" element={<PengurusPage />} />
               <Route path="/galeri" element={<GaleriPage />} />
+              <Route path="/galeri/:id" element={<GaleriDetailPage />} />
               <Route path="/login" element={<LoginPage />} />
             <Route path="/register-invite" element={<RegisterInvitePage />} />
               <Route path="/verifikasi/:token" element={<VerifikasiPage />} />
@@ -61,6 +67,7 @@ export function App() {
                 <Route path="/dasbor" element={<DashboardPage />} />
                 <Route path="/dasbor/galeri" element={<GaleriPage embedded />} />
                 <Route path="/dasbor/galeri/tambah" element={<GaleriCreatePage />} />
+                <Route path="/dasbor/galeri/:id" element={<GaleriDetailPage embedded />} />
                 <Route path="/dasbor/pengurus" element={<PengurusPage embedded />} />
                 <Route path="/kependudukan" element={<KependudukanPage />} />
                 <Route path="/pengguna" element={<ManajemenPenggunaPage />} />

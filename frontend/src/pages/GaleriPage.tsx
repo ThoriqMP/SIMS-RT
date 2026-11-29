@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Camera, MapPin, Trash2, UserCheck, X } from 'lucide-react';
+import { Calendar, Camera, MapPin, Trash2, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch, getCachedApi, roleLabel } from '../lib/api';
+import { apiFetch, getCachedApi } from '../lib/api';
 import { PublicLayout } from '../components/PublicLayout';
 import { LoadingSection } from '../components/LoadingState';
 
@@ -19,7 +19,6 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
 
   const [items, setItems] = useState<any[]>(cachedGaleri?.items || []);
   const [loading, setLoading] = useState(!cachedGaleri);
-  const [lightboxItem, setLightboxItem] = useState<any>(null);
 
   const loadData = async () => {
     const qs = filter !== 'Semua' ? `?kategori=${encodeURIComponent(filter)}` : '';
@@ -112,10 +111,10 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
             const canDelete = user && (isOfficer || g.created_by === user.id);
             const isFeatured = idx === 0 && filter === 'Semua' && items.length >= 4;
             return (
-              <article
+              <Link
                 key={g.id}
-                onClick={() => setLightboxItem(g)}
-                className={`rt-card-bento group rounded-3xl overflow-hidden bg-white cursor-pointer flex flex-col justify-between transition hover:-translate-y-0.5 ${isFeatured ? 'lg:col-span-2' : ''
+                to={embedded ? `/dasbor/galeri/${g.id}` : `/galeri/${g.id}`}
+                className={`rt-card-bento group rounded-3xl overflow-hidden bg-white flex flex-col justify-between transition hover:-translate-y-0.5 ${isFeatured ? 'lg:col-span-2' : ''
                   }`}
               >
                 <div className={`relative bg-[#EFF5FF] overflow-hidden ${isFeatured ? 'h-64' : 'h-52'}`}>
@@ -131,6 +130,7 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
                     <button
                       type="button"
                       onClick={(e) => {
+                        e.preventDefault();
                         e.stopPropagation();
                         handleDelete(g.id);
                       }}
@@ -164,61 +164,9 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
                     </div>
                   </div>
                 </div>
-              </article>
+              </Link>
             );
           })}
-        </div>
-      )}
-
-      {/* Lightbox / Article Reader */}
-      {lightboxItem && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#08174A]/80 p-4 backdrop-blur-xs"
-          onClick={() => setLightboxItem(null)}
-        >
-          <div
-            className="w-full max-w-2xl bg-white rounded-3xl border-[1.5px] border-[#08174A] overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative bg-[#EFF5FF]">
-              <img
-                src={lightboxItem.foto_url}
-                alt={lightboxItem.judul}
-                className="w-full max-h-[55vh] object-contain mx-auto"
-              />
-              <button
-                type="button"
-                onClick={() => setLightboxItem(null)}
-                className="absolute top-3 right-3 rounded-xl bg-[#08174A] text-white p-2 hover:bg-[#1931C4]"
-                aria-label="Tutup"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="p-6 sm:p-8 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-block rounded-md bg-[#A6D4FF] px-2.5 py-0.5 text-xs font-extrabold text-[#08174A]">
-                  {lightboxItem.kategori}
-                </span>
-                <span className="text-xs text-slate-500">
-                  Diwartakan oleh <strong>{lightboxItem.diwartakan_oleh}</strong>
-                  {lightboxItem.author_role ? ` (${roleLabel(lightboxItem.author_role)})` : ''}
-                </span>
-              </div>
-              <h3 className="text-2xl font-extrabold text-[#08174A]">{lightboxItem.judul}</h3>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
-                {lightboxItem.deskripsi}
-              </p>
-              <div className="pt-2 text-xs text-slate-500 flex flex-wrap gap-4">
-                <span className="font-bold text-[#1931C4] inline-flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5" /> {lightboxItem.tanggal_kegiatan}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5" /> {lightboxItem.lokasi}
-                </span>
-              </div>
-            </div>
-          </div>
         </div>
       )}
     </div>

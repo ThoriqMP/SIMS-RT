@@ -25,15 +25,6 @@ export function LandingPage() {
 
   const canPostAnn = user && ['WARGA', 'KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role);
   const canPinAnn = user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role);
-  const [showAddAnn, setShowAddAnn] = useState(false);
-  const [annForm, setAnnForm] = useState({
-    judul: '',
-    kategori: 'Agenda Warga',
-    isi: '',
-    tanggal_kegiatan: new Date().toISOString().slice(0, 10),
-    lokasi: 'Balai Sekretariat RT',
-    is_pinned: false,
-  });
 
   const loadPortal = async () => {
     try {
@@ -53,24 +44,6 @@ export function LandingPage() {
     const cleaned = qrTokenInput.trim();
     if (!cleaned) return;
     navigate(`/verifikasi/${encodeURIComponent(cleaned)}`);
-  };
-
-  const handleCreateAnnouncement = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await apiFetch('/public/pengumuman', {
-      method: 'POST',
-      body: JSON.stringify(annForm),
-    });
-    setShowAddAnn(false);
-    setAnnForm({
-      judul: '',
-      kategori: 'Agenda Warga',
-      isi: '',
-      tanggal_kegiatan: new Date().toISOString().slice(0, 10),
-      lokasi: 'Balai Sekretariat RT',
-      is_pinned: false,
-    });
-    loadPortal();
   };
 
   const handleDeleteAnnouncement = async (id: number) => {
@@ -677,12 +650,12 @@ export function LandingPage() {
               <ArrowUpRight className="h-4 w-4" />
             </Link>
             {canPostAnn && (
-              <button
-                onClick={() => setShowAddAnn(true)}
+              <Link
+                to="/pengumuman/tambah"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#1931C4] px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#08174A] w-fit"
               >
                 <Plus className="h-4 w-4" /> Wartakan
-              </button>
+              </Link>
             )}
           </div>
         </div>
@@ -693,7 +666,7 @@ export function LandingPage() {
             return (
               <Link
                 key={item.id}
-                to="/pengumuman"
+                to={`/pengumuman/${item.id}`}
                 className={`rt-card-bento group rounded-3xl p-6 flex flex-col justify-between gap-4 transition hover:-translate-y-0.5 ${
                   item.is_pinned ? 'bg-[#EFF5FF]' : 'bg-white'
                 }`}
@@ -737,77 +710,6 @@ export function LandingPage() {
           })}
         </div>
       </section>
-
-      {/* Modal Tambah Pengumuman */}
-      {showAddAnn && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#08174A]/60 p-4 backdrop-blur-xs">
-          <form onSubmit={handleCreateAnnouncement} className="w-full max-w-md bg-white rounded-2xl p-6 space-y-3.5 shadow-xl border-[1.5px] border-[#08174A]">
-            <h3 className="text-lg font-bold text-[#08174A]">Wartakan Pengumuman / Agenda Warga</h3>
-            <input
-              type="text"
-              required
-              placeholder="Judul pengumuman"
-              value={annForm.judul}
-              onChange={(e) => setAnnForm({ ...annForm, judul: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <select
-                value={annForm.kategori}
-                onChange={(e) => setAnnForm({ ...annForm, kategori: e.target.value })}
-                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              >
-                <option value="Agenda Warga">Agenda Warga</option>
-                <option value="Kesehatan">Kesehatan</option>
-                <option value="Musyawarah">Musyawarah</option>
-                <option value="Keamanan">Keamanan</option>
-                <option value="Bansos">Bansos</option>
-              </select>
-              <input
-                type="date"
-                required
-                value={annForm.tanggal_kegiatan}
-                onChange={(e) => setAnnForm({ ...annForm, tanggal_kegiatan: e.target.value })}
-                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <input
-              type="text"
-              required
-              placeholder="Lokasi kegiatan"
-              value={annForm.lokasi}
-              onChange={(e) => setAnnForm({ ...annForm, lokasi: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <textarea
-              required
-              rows={3}
-              placeholder="Isi pengumuman lengkap..."
-              value={annForm.isi}
-              onChange={(e) => setAnnForm({ ...annForm, isi: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            {canPinAnn && (
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={annForm.is_pinned}
-                  onChange={(e) => setAnnForm({ ...annForm, is_pinned: e.target.checked })}
-                />
-                Sematkan di urutan teratas (Pinned)
-              </label>
-            )}
-            <div className="flex gap-2 pt-2">
-              <button type="button" onClick={() => setShowAddAnn(false)} className="flex-1 rounded-xl border py-2 text-sm font-semibold">
-                Batal
-              </button>
-              <button type="submit" className="flex-1 rounded-xl bg-[#1931C4] text-white py-2 text-sm font-bold">
-                Publikasikan
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
     </PublicLayout>
   );
 }
