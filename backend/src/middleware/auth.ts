@@ -44,13 +44,13 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
   try {
     const payload = jwt.verify(rawToken, JWT_SECRET) as { id: number };
     const db = getDb();
-    const user = await db.get<AuthUser & { is_active: number }>(
-      'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, is_active FROM users WHERE id = ?',
+    const user = await db.get<AuthUser & { is_active: number; approval_status?: string }>(
+      'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, is_active, approval_status FROM users WHERE id = ?',
       payload.id
     );
 
-    if (!user || !user.is_active) {
-      res.status(401).json({ error: 'Akun tidak ditemukan atau dinonaktifkan.' });
+    if (!user || !user.is_active || (user.approval_status && user.approval_status !== 'APPROVED')) {
+      res.status(401).json({ error: 'Akun tidak ditemukan, dinonaktifkan, atau belum disetujui.' });
       return;
     }
 

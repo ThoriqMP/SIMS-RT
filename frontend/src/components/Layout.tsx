@@ -9,6 +9,8 @@ import {
   LogOut,
   Menu,
   MessageSquareWarning,
+  UserCircle,
+  UserCog,
   Users,
   Wallet,
   X,
@@ -24,6 +26,8 @@ export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [panicOpen, setPanicOpen] = useState(false);
   const [alerts, setAlerts] = useState<EmergencyAlert[]>([]);
+  const [pendingUsers, setPendingUsers] = useState(0);
+  const canManageUsers = Boolean(user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role));
 
   const fetchAlerts = async () => {
     try {
@@ -40,17 +44,34 @@ export function Layout() {
     return () => clearInterval(timer);
   }, []);
 
-  const navItems = [
+  useEffect(() => {
+    if (!canManageUsers) {
+      setPendingUsers(0);
+      return;
+    }
+    apiFetch<{ pendingCount: number }>('/auth/users?status=PENDING')
+      .then((d) => setPendingUsers(d.pendingCount || 0))
+      .catch(() => {});
+  }, [canManageUsers]);
+
+  const navItems: Array<{ to: string; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
     { to: '/dasbor', label: 'Dasbor', icon: Home },
     { to: '/kependudukan', label: 'Kependudukan', icon: Users },
+    ...(canManageUsers
+      ? [{ to: '/pengguna', label: 'Manajemen Pengguna', icon: UserCog, badge: pendingUsers }]
+      : []),
     { to: '/surat', label: 'E-Surat', icon: FileText },
     { to: '/keuangan', label: 'Kas & Iuran', icon: Wallet },
     { to: '/inventaris', label: 'Inventaris', icon: Boxes },
     { to: '/pengaduan', label: 'Pengaduan', icon: MessageSquareWarning },
     { to: '/laporan', label: 'Laporan Resmi', icon: BarChart3 },
+    { to: '/profil', label: 'Ubah Data Diri', icon: UserCircle },
   ];
 
-  const renderNavLink = (item: { to: string; label: string; icon: React.ComponentType<{ className?: string }> }, onClick?: () => void) => {
+  const renderNavLink = (
+    item: { to: string; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number },
+    onClick?: () => void
+  ) => {
     const Icon = item.icon;
     return (
       <NavLink
@@ -59,14 +80,21 @@ export function Layout() {
         end={item.to === '/dasbor'}
         onClick={onClick}
         className={({ isActive }) =>
-          `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${isActive
+          `flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${isActive
             ? 'bg-[#1931C4] text-white shadow-xs'
             : 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#08174A]'
           }`
         }
       >
-        <Icon className="h-5 w-5 shrink-0" />
-        <span>{item.label}</span>
+        <span className="flex items-center gap-3 min-w-0">
+          <Icon className="h-5 w-5 shrink-0" />
+          <span className="truncate">{item.label}</span>
+        </span>
+        {item.badge !== undefined && item.badge > 0 && (
+          <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-extrabold text-[#08174A]">
+            {item.badge}
+          </span>
+        )}
       </NavLink>
     );
   };
@@ -193,9 +221,16 @@ export function Layout() {
               <AlertTriangle className="h-4 w-4" />
               <span>Darurat</span>
             </button>
-            <span className="hidden sm:inline-flex items-center rounded-full bg-[#A6D4FF]/50 border border-[#6C8EFF]/50 px-3 py-1 text-xs font-semibold text-[#08174A]">
-              {user?.nama} ({roleLabel(user?.role || '')})
-            </span>
+            <Link
+              to="/profil"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#A6D4FF]/50 border border-[#6C8EFF]/50 px-3 py-1 text-xs font-semibold text-[#08174A] hover:bg-[#A6D4FF]/80 transition"
+              title="Ubah Data Diri"
+            >
+              <UserCircle className="h-3.5 w-3.5" />
+              <span>
+                {user?.nama} ({roleLabel(user?.role || '')})
+              </span>
+            </Link>
           </div>
         </header>
 

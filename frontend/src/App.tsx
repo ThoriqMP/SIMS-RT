@@ -15,6 +15,8 @@ import { KeuanganPage } from './pages/KeuanganPage';
 import { InventarisPage } from './pages/InventarisPage';
 import { PengaduanPage } from './pages/PengaduanPage';
 import { LaporanPage } from './pages/LaporanPage';
+import { ProfilPage } from './pages/ProfilPage';
+import { ManajemenPenggunaPage } from './pages/ManajemenPenggunaPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -52,11 +54,13 @@ export function App() {
           >
             <Route path="/dasbor" element={<DashboardPage />} />
             <Route path="/kependudukan" element={<KependudukanPage />} />
+            <Route path="/pengguna" element={<ManajemenPenggunaPage />} />
             <Route path="/surat" element={<SuratPage />} />
             <Route path="/keuangan" element={<KeuanganPage />} />
             <Route path="/inventaris" element={<InventarisPage />} />
             <Route path="/pengaduan" element={<PengaduanPage />} />
             <Route path="/laporan" element={<LaporanPage />} />
+            <Route path="/profil" element={<ProfilPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

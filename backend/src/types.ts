@@ -1,4 +1,5 @@
 export type UserRole = 'WARGA' | 'SEKRETARIS' | 'KETUA_RT' | 'BENDAHARA' | 'RW';
+export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface AuthUser {
   id: number;
@@ -8,6 +9,7 @@ export interface AuthUser {
   no_wa: string | null;
   nama: string;
   role: UserRole;
+  approval_status?: ApprovalStatus;
 }
 
 export interface RtSettings {

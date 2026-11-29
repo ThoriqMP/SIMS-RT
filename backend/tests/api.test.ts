@@ -306,3 +306,71 @@ test('Public Portal RT endpoint returns safe aggregate data and announcements RB
   });
   assert.equal(rwForbidAnn.status, 403);
 });
+
+test('User registration requires RT review before login, user management RBAC, and self profile edit', async () => {
+  // 1. Warga registers -> stays PENDING (no token returned)
+  const regRes = await req('POST', '/api/auth/register', undefined, {
+    nama: 'Bambang Baru',
+    no_wa: '081299998888',
+    nik: '3216000011112222',
+    password: 'password123',
+  });
+  assert.equal(regRes.status, 201);
+  assert.equal(regRes.json.pendingReview, true);
+  assert.equal(regRes.json.token, undefined);
+
+  // 2. Attempting login before review fails with 403
+  const pendingLogin = await req('POST', '/api/auth/login', undefined, {
+    identifier: '081299998888',
+    password: 'password123',
+  });
+  assert.equal(pendingLogin.status, 403);
+
+  // 3. Regular WARGA cannot access user management (403)
+  const wargaToken = (
+    await req('POST', '/api/auth/login', undefined, { identifier: '081234567804', password: 'simrt123' })
+  ).json.token;
+  const wargaListUsers = await req('GET', '/api/auth/users', wargaToken);
+  assert.equal(wargaListUsers.status, 403);
+
+  // 4. Ketua RT lists pending users & approves Bambang Baru
+  const ketuaToken = (
+    await req('POST', '/api/auth/login', undefined, { identifier: '081234567801', password: 'simrt123' })
+  ).json.token;
+  const pendingList = await req('GET', '/api/auth/users?status=PENDING', ketuaToken);
+  assert.equal(pendingList.status, 200);
+  const newUser = pendingList.json.items.find((u: any) => u.no_wa === '081299998888');
+  assert.ok(newUser);
+
+  const approveRes = await req('PATCH', `/api/auth/users/${newUser.id}/review`, ketuaToken, {
+    action: 'approve',
+    review_note: 'Terverifikasi warga Blok D',
+  });
+  assert.equal(approveRes.status, 200);
+  assert.equal(approveRes.json.user.approval_status, 'APPROVED');
+  assert.equal(approveRes.json.user.is_active, 1);
+
+  // 5. Now Bambang can log in and update his own profile + password
+  const loginRes = await req('POST', '/api/auth/login', undefined, {
+    identifier: '081299998888',
+    password: 'password123',
+  });
+  assert.equal(loginRes.status, 200);
+  const newUserToken = loginRes.json.token;
+
+  const profileRes = await req('PUT', '/api/auth/profile', newUserToken, {
+    nama: 'Bambang Santoso',
+    no_wa: '081299998889',
+    current_password: 'password123',
+    new_password: 'newpass456',
+  });
+  assert.equal(profileRes.status, 200);
+  assert.equal(profileRes.json.user.nama, 'Bambang Santoso');
+  assert.equal(profileRes.json.user.no_wa, '081299998889');
+
+  const reloginRes = await req('POST', '/api/auth/login', undefined, {
+    identifier: '081299998889',
+    password: 'newpass456',
+  });
+  assert.equal(reloginRes.status, 200);
+});

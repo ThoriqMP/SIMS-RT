@@ -24,6 +24,7 @@ export function LoginPage() {
   const [regWa, setRegWa] = useState('');
   const [regPass, setRegPass] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [demoAccounts, setDemoAccounts] = useState<DemoAccount[]>([]);
 
@@ -63,10 +64,25 @@ export function LoginPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setNotice('');
     setLoading(true);
     try {
-      await register({ nama: regNama, nik: regNik || undefined, no_wa: regWa || undefined, password: regPass });
-      navigate('/dasbor');
+      const res = await register({
+        nama: regNama,
+        nik: regNik || undefined,
+        no_wa: regWa || undefined,
+        password: regPass,
+      });
+      if (res.pendingReview) {
+        setNotice(res.message);
+        setRegNama('');
+        setRegNik('');
+        setRegWa('');
+        setRegPass('');
+        setMode('login');
+      } else {
+        navigate('/dasbor');
+      }
     } catch (err: any) {
       setError(err.message || 'Gagal mendaftar.');
     } finally {
@@ -145,6 +161,7 @@ export function LoginPage() {
               onClick={() => {
                 setMode('register');
                 setError('');
+                setNotice('');
               }}
               className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold transition ${
                 mode === 'register' ? 'bg-[#08174A] text-white shadow-xs' : 'text-slate-600'
@@ -153,6 +170,13 @@ export function LoginPage() {
               <UserPlus className="h-4 w-4" /> Daftar Warga
             </button>
           </div>
+
+          {notice && (
+            <div className="mb-4 rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 text-sm text-amber-900 font-medium">
+              <div className="font-bold mb-0.5">Pendaftaran Menunggu Peninjauan Pengurus RT</div>
+              <div>{notice}</div>
+            </div>
+          )}
 
           {error && (
             <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700 font-medium">

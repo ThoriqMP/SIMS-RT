@@ -66,6 +66,10 @@ export async function initSchema(db: DbClient): Promise<void> {
         password_hash TEXT NOT NULL,
         role TEXT NOT NULL CHECK (role IN ('WARGA', 'SEKRETARIS', 'KETUA_RT', 'BENDAHARA', 'RW')) DEFAULT 'WARGA',
         is_active INTEGER NOT NULL DEFAULT 1,
+        approval_status TEXT NOT NULL CHECK (approval_status IN ('PENDING', 'APPROVED', 'REJECTED')) DEFAULT 'APPROVED',
+        review_note TEXT DEFAULT '',
+        reviewed_by INTEGER,
+        reviewed_at TEXT,
         created_at TEXT NOT NULL DEFAULT to_char(now(), 'YYYY-MM-DD HH24:MI:SS')
       );
 
@@ -236,6 +240,11 @@ export async function initSchema(db: DbClient): Promise<void> {
         created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
         created_at TEXT NOT NULL DEFAULT to_char(now(), 'YYYY-MM-DD HH24:MI:SS')
       );
+
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'APPROVED';
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS review_note TEXT DEFAULT '';
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS reviewed_by INTEGER;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS reviewed_at TEXT;
     `);
     return;
   }
@@ -306,6 +315,10 @@ export async function initSchema(db: DbClient): Promise<void> {
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL CHECK (role IN ('WARGA', 'SEKRETARIS', 'KETUA_RT', 'BENDAHARA', 'RW')) DEFAULT 'WARGA',
       is_active INTEGER NOT NULL DEFAULT 1,
+      approval_status TEXT NOT NULL CHECK (approval_status IN ('PENDING', 'APPROVED', 'REJECTED')) DEFAULT 'APPROVED',
+      review_note TEXT DEFAULT '',
+      reviewed_by INTEGER,
+      reviewed_at TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
       FOREIGN KEY (warga_id) REFERENCES warga(id) ON DELETE SET NULL,
       FOREIGN KEY (kk_id) REFERENCES kartu_keluarga(id) ON DELETE SET NULL
@@ -506,5 +519,20 @@ export async function initSchema(db: DbClient): Promise<void> {
   }
   if (!colNames.has('periode_jabatan')) {
     await db.exec("ALTER TABLE rt_settings ADD COLUMN periode_jabatan TEXT NOT NULL DEFAULT '2024–2027'");
+  }
+
+  const userCols = await db.all<{ name: string }>('PRAGMA table_info(users)');
+  const userColNames = new Set(userCols.map((c) => c.name));
+  if (!userColNames.has('approval_status')) {
+    await db.exec("ALTER TABLE users ADD COLUMN approval_status TEXT NOT NULL DEFAULT 'APPROVED'");
+  }
+  if (!userColNames.has('review_note')) {
+    await db.exec("ALTER TABLE users ADD COLUMN review_note TEXT DEFAULT ''");
+  }
+  if (!userColNames.has('reviewed_by')) {
+    await db.exec('ALTER TABLE users ADD COLUMN reviewed_by INTEGER');
+  }
+  if (!userColNames.has('reviewed_at')) {
+    await db.exec('ALTER TABLE users ADD COLUMN reviewed_at TEXT');
   }
 }
