@@ -3,6 +3,7 @@ import { Plus, Search, UserPlus, Users, Repeat } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
+import { LoadingSection } from '../components/LoadingState';
 
 export function KependudukanPage() {
   const { user } = useAuth();
@@ -187,26 +188,23 @@ export function KependudukanPage() {
         <div className="flex overflow-x-auto gap-1.5 sm:gap-2 pb-1 sm:pb-0">
           <button
             onClick={() => setTab('warga')}
-            className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${
-              tab === 'warga' ? 'bg-[#1931C4] text-white' : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#A6D4FF]/40'
-            }`}
+            className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${tab === 'warga' ? 'bg-[#1931C4] text-white' : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#A6D4FF]/40'
+              }`}
           >
             Daftar Warga ({wargaList.length})
           </button>
           <button
             onClick={() => setTab('kk')}
-            className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${
-              tab === 'kk' ? 'bg-[#1931C4] text-white' : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#A6D4FF]/40'
-            }`}
+            className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${tab === 'kk' ? 'bg-[#1931C4] text-white' : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#A6D4FF]/40'
+              }`}
           >
             Kartu Keluarga ({kkList.length})
           </button>
           {canViewMutasi && (
             <button
               onClick={() => setTab('mutasi')}
-              className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${
-                tab === 'mutasi' ? 'bg-[#1931C4] text-white' : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#A6D4FF]/40'
-              }`}
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${tab === 'mutasi' ? 'bg-[#1931C4] text-white' : 'bg-[#F4F7FF] text-[#08174A] hover:bg-[#A6D4FF]/40'
+                }`}
             >
               Mutasi Warga ({mutasiList.length})
             </button>
@@ -256,7 +254,7 @@ export function KependudukanPage() {
       {/* Content: Mobile Bento + Desktop Table */}
       <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
         {loading ? (
-          <div className="py-12 text-center text-slate-500 text-sm">Memuat data kependudukan...</div>
+          <LoadingSection label="Memuat data kependudukan..." />
         ) : tab === 'warga' ? (
           <>
             <div className="md:hidden p-3 grid grid-cols-2 gap-2.5">
@@ -286,53 +284,53 @@ export function KependudukanPage() {
               )}
             </div>
             <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-                <tr>
-                  <th className="px-5 py-3">Nama Lengkap</th>
-                  <th className="px-5 py-3">NIK</th>
-                  <th className="px-5 py-3">L/P • Usia</th>
-                  <th className="px-5 py-3">Hubungan</th>
-                  <th className="px-5 py-3">Alamat &amp; Hunian</th>
-                  <th className="px-5 py-3">Ekonomi</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {wargaList.map((w) => (
-                  <tr key={w.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5">
-                      <div className="font-bold text-slate-900">{w.nama_lengkap}</div>
-                      <div className="text-xs text-slate-500">{w.pekerjaan}</div>
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-700">{w.nik}</td>
-                    <td className="px-5 py-3.5 text-slate-700">
-                      {w.jenis_kelamin} • {w.umur} th
-                    </td>
-                    <td className="px-5 py-3.5 text-slate-700">{w.hubungan_keluarga}</td>
-                    <td className="px-5 py-3.5">
-                      <div className="text-slate-700">{w.alamat}</div>
-                      <div className="mt-0.5">
-                        <StatusBadge status={w.status_hunian} />
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={w.status_ekonomi} />
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={w.status_hidup} />
-                    </td>
-                  </tr>
-                ))}
-                {wargaList.length === 0 && (
+              <table className="w-full text-sm text-left">
+                <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
                   <tr>
-                    <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
-                      Tidak ada data warga yang cocok.
-                    </td>
+                    <th className="px-5 py-3">Nama Lengkap</th>
+                    <th className="px-5 py-3">NIK</th>
+                    <th className="px-5 py-3">L/P • Usia</th>
+                    <th className="px-5 py-3">Hubungan</th>
+                    <th className="px-5 py-3">Alamat &amp; Hunian</th>
+                    <th className="px-5 py-3">Ekonomi</th>
+                    <th className="px-5 py-3">Status</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {wargaList.map((w) => (
+                    <tr key={w.id} className="hover:bg-slate-50">
+                      <td className="px-5 py-3.5">
+                        <div className="font-bold text-slate-900">{w.nama_lengkap}</div>
+                        <div className="text-xs text-slate-500">{w.pekerjaan}</div>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-slate-700">{w.nik}</td>
+                      <td className="px-5 py-3.5 text-slate-700">
+                        {w.jenis_kelamin} • {w.umur} th
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-700">{w.hubungan_keluarga}</td>
+                      <td className="px-5 py-3.5">
+                        <div className="text-slate-700">{w.alamat}</div>
+                        <div className="mt-0.5">
+                          <StatusBadge status={w.status_hunian} />
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={w.status_ekonomi} />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={w.status_hidup} />
+                      </td>
+                    </tr>
+                  ))}
+                  {wargaList.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
+                        Tidak ada data warga yang cocok.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </>
         ) : tab === 'kk' ? (
@@ -366,49 +364,49 @@ export function KependudukanPage() {
               ))}
             </div>
             <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-                <tr>
-                  <th className="px-5 py-3">No. KK</th>
-                  <th className="px-5 py-3">Kepala Keluarga</th>
-                  <th className="px-5 py-3">Alamat</th>
-                  <th className="px-5 py-3">Anggota</th>
-                  <th className="px-5 py-3">Hunian</th>
-                  <th className="px-5 py-3">Ekonomi (Bansos)</th>
-                  {isOfficer && <th className="px-5 py-3">Aksi</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {kkList.map((k) => (
-                  <tr key={k.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-700">{k.no_kk}</td>
-                    <td className="px-5 py-3.5 font-bold text-slate-900">{k.kepala_keluarga}</td>
-                    <td className="px-5 py-3.5 text-slate-600">{k.alamat}</td>
-                    <td className="px-5 py-3.5">
-                      <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
-                        <Users className="h-3.5 w-3.5 text-[#1931C4]" /> {k.jumlah_anggota} jiwa
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={k.status_hunian} />
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={k.status_ekonomi} />
-                    </td>
-                    {isOfficer && (
-                      <td className="px-5 py-3.5">
-                        <button
-                          onClick={() => toggleEkonomi(k)}
-                          className="text-xs font-semibold text-[#1931C4] hover:underline"
-                        >
-                          Ubah Status Ekonomi
-                        </button>
-                      </td>
-                    )}
+              <table className="w-full text-sm text-left">
+                <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th className="px-5 py-3">No. KK</th>
+                    <th className="px-5 py-3">Kepala Keluarga</th>
+                    <th className="px-5 py-3">Alamat</th>
+                    <th className="px-5 py-3">Anggota</th>
+                    <th className="px-5 py-3">Hunian</th>
+                    <th className="px-5 py-3">Ekonomi (Bansos)</th>
+                    {isOfficer && <th className="px-5 py-3">Aksi</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {kkList.map((k) => (
+                    <tr key={k.id} className="hover:bg-slate-50">
+                      <td className="px-5 py-3.5 font-mono text-xs text-slate-700">{k.no_kk}</td>
+                      <td className="px-5 py-3.5 font-bold text-slate-900">{k.kepala_keluarga}</td>
+                      <td className="px-5 py-3.5 text-slate-600">{k.alamat}</td>
+                      <td className="px-5 py-3.5">
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
+                          <Users className="h-3.5 w-3.5 text-[#1931C4]" /> {k.jumlah_anggota} jiwa
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={k.status_hunian} />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={k.status_ekonomi} />
+                      </td>
+                      {isOfficer && (
+                        <td className="px-5 py-3.5">
+                          <button
+                            onClick={() => toggleEkonomi(k)}
+                            className="text-xs font-semibold text-[#1931C4] hover:underline"
+                          >
+                            Ubah Status Ekonomi
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </>
         ) : (
@@ -418,11 +416,10 @@ export function KependudukanPage() {
                 <div key={m.id} className="rounded-xl border border-slate-200/80 bg-[#F8FAFF] p-3 flex flex-col justify-between gap-2 min-w-0">
                   <div className="space-y-1 min-w-0">
                     <span
-                      className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        m.jenis_mutasi === 'Lahir' || m.jenis_mutasi === 'Datang'
+                      className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${m.jenis_mutasi === 'Lahir' || m.jenis_mutasi === 'Datang'
                           ? 'bg-emerald-100 text-emerald-800'
                           : 'bg-amber-100 text-amber-800'
-                      }`}
+                        }`}
                     >
                       {m.jenis_mutasi}
                     </span>
@@ -436,43 +433,42 @@ export function KependudukanPage() {
               ))}
             </div>
             <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-                <tr>
-                  <th className="px-5 py-3">Tanggal</th>
-                  <th className="px-5 py-3">Jenis Mutasi</th>
-                  <th className="px-5 py-3">Nama Warga</th>
-                  <th className="px-5 py-3">NIK</th>
-                  <th className="px-5 py-3">Keterangan &amp; Dokumen</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {mutasiList.map((m) => (
-                  <tr key={m.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 text-slate-600">{m.tanggal_kejadian}</td>
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                          m.jenis_mutasi === 'Lahir' || m.jenis_mutasi === 'Datang'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}
-                      >
-                        {m.jenis_mutasi}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 font-bold text-slate-900">{m.nama_warga}</td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-600">{m.nik_warga || '-'}</td>
-                    <td className="px-5 py-3.5">
-                      <div className="text-slate-700">{m.keterangan}</div>
-                      {m.dokumen_pendukung && (
-                        <div className="text-xs text-slate-500 mt-0.5">Dokumen: {m.dokumen_pendukung}</div>
-                      )}
-                    </td>
+              <table className="w-full text-sm text-left">
+                <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th className="px-5 py-3">Tanggal</th>
+                    <th className="px-5 py-3">Jenis Mutasi</th>
+                    <th className="px-5 py-3">Nama Warga</th>
+                    <th className="px-5 py-3">NIK</th>
+                    <th className="px-5 py-3">Keterangan &amp; Dokumen</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {mutasiList.map((m) => (
+                    <tr key={m.id} className="hover:bg-slate-50">
+                      <td className="px-5 py-3.5 text-slate-600">{m.tanggal_kejadian}</td>
+                      <td className="px-5 py-3.5">
+                        <span
+                          className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${m.jenis_mutasi === 'Lahir' || m.jenis_mutasi === 'Datang'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                            }`}
+                        >
+                          {m.jenis_mutasi}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 font-bold text-slate-900">{m.nama_warga}</td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-slate-600">{m.nik_warga || '-'}</td>
+                      <td className="px-5 py-3.5">
+                        <div className="text-slate-700">{m.keterangan}</div>
+                        {m.dokumen_pendukung && (
+                          <div className="text-xs text-slate-500 mt-0.5">Dokumen: {m.dokumen_pendukung}</div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </>
         )}

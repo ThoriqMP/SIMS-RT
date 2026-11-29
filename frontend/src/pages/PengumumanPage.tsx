@@ -4,6 +4,7 @@ import { Calendar, MapPin, Megaphone, Plus, Trash2, UserCheck, X } from 'lucide-
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, roleLabel } from '../lib/api';
 import { PublicLayout } from '../components/PublicLayout';
+import { LoadingSection } from '../components/LoadingState';
 
 const KATEGORI_LIST = ['Semua', 'Agenda Warga', 'Kesehatan', 'Musyawarah', 'Keamanan', 'Bansos'];
 
@@ -114,11 +115,10 @@ export function PengumumanPage() {
               key={kat}
               type="button"
               onClick={() => setFilter(kat)}
-              className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${
-                filter === kat
+              className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${filter === kat
                   ? 'bg-[#08174A] text-white'
                   : 'bg-[#F4F7FF] text-[#08174A] border border-slate-200 hover:bg-[#A6D4FF]/50'
-              }`}
+                }`}
             >
               {kat}
             </button>
@@ -126,7 +126,7 @@ export function PengumumanPage() {
         </div>
 
         {loading ? (
-          <div className="py-16 text-center text-sm text-slate-500">Memuat artikel &amp; pengumuman...</div>
+          <LoadingSection label="Memuat artikel & pengumuman..." />
         ) : items.length === 0 ? (
           <div className="rounded-3xl border-[1.5px] border-[#08174A] bg-[#F4F7FF] p-12 text-center text-sm text-slate-600">
             Belum ada pengumuman untuk kategori ini.
@@ -139,9 +139,8 @@ export function PengumumanPage() {
                 <article
                   key={item.id}
                   onClick={() => setActiveArticle(item)}
-                  className={`rt-card-bento group rounded-3xl p-6 cursor-pointer flex flex-col justify-between gap-4 transition hover:-translate-y-0.5 ${
-                    item.is_pinned ? 'bg-[#EFF5FF]' : 'bg-white'
-                  }`}
+                  className={`rt-card-bento group rounded-3xl p-6 cursor-pointer flex flex-col justify-between gap-4 transition hover:-translate-y-0.5 ${item.is_pinned ? 'bg-[#EFF5FF]' : 'bg-white'
+                    }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { compressImageToTarget } from '../lib/imageCompress';
 import { StatusBadge } from '../components/StatusBadge';
+import { LoadingSection } from '../components/LoadingState';
 
 export function PengaduanPage() {
   const { user } = useAuth();
@@ -109,7 +110,7 @@ export function PengaduanPage() {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-xs text-slate-500">Memuat daftar pengaduan...</div>
+        <LoadingSection label="Memuat daftar pengaduan..." />
       ) : filteredItems.length === 0 ? (
         <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center text-xs text-slate-500 shadow-xs">
           Tidak ada aduan untuk filter status ini.
@@ -119,9 +120,8 @@ export function PengaduanPage() {
           {filteredItems.map((item) => (
             <div
               key={item.id}
-              className={`rounded-2xl bg-white p-3 sm:p-4 border shadow-xs flex flex-col justify-between gap-2.5 min-w-0 ${
-                item.is_darurat ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200/80'
-              }`}
+              className={`rounded-2xl bg-white p-3 sm:p-4 border shadow-xs flex flex-col justify-between gap-2.5 min-w-0 ${item.is_darurat ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200/80'
+                }`}
             >
               <div className="space-y-1.5 min-w-0">
                 {/* Header Kartu */}

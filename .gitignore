@@ -13,3 +13,6 @@ backend/data/*.db-shm
 backend/data/*.db-wal
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# Local planning notes
+planning next/

@@ -3,6 +3,7 @@ import { Boxes, Check, HandHelping, Plus, RotateCcw, XCircle } from 'lucide-reac
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
+import { LoadingSection } from '../components/LoadingState';
 
 export function InventarisPage() {
   const { user } = useAuth();
@@ -130,24 +131,22 @@ export function InventarisPage() {
       <div className="flex overflow-x-auto gap-1.5 sm:gap-2 bg-white p-1.5 sm:p-2 rounded-2xl border border-slate-200 w-full sm:w-fit">
         <button
           onClick={() => setTab('katalog')}
-          className={`px-4 py-2 rounded-xl text-sm font-semibold ${
-            tab === 'katalog' ? 'bg-[#1931C4] text-white' : 'text-[#08174A] hover:bg-[#F4F7FF]'
-          }`}
+          className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'katalog' ? 'bg-[#1931C4] text-white' : 'text-[#08174A] hover:bg-[#F4F7FF]'
+            }`}
         >
           Katalog Aset ({inventaris.length})
         </button>
         <button
           onClick={() => setTab('peminjaman')}
-          className={`px-4 py-2 rounded-xl text-sm font-semibold ${
-            tab === 'peminjaman' ? 'bg-[#1931C4] text-white' : 'text-[#08174A] hover:bg-[#F4F7FF]'
-          }`}
+          className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'peminjaman' ? 'bg-[#1931C4] text-white' : 'text-[#08174A] hover:bg-[#F4F7FF]'
+            }`}
         >
           Riwayat &amp; Pengajuan Pinjam ({peminjaman.length})
         </button>
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-sm text-slate-500">Memuat data inventaris...</div>
+        <LoadingSection label="Memuat data inventaris..." />
       ) : tab === 'katalog' ? (
         <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4">
           {inventaris.map((item) => (

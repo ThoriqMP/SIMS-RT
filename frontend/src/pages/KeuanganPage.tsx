@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetch, formatRupiah } from '../lib/api';
 import { compressImageToTarget } from '../lib/imageCompress';
 import { StatusBadge } from '../components/StatusBadge';
+import { LoadingSection } from '../components/LoadingState';
 
 export function KeuanganPage() {
   const { user } = useAuth();
@@ -192,17 +193,15 @@ export function KeuanganPage() {
       <div className="grid grid-cols-2 sm:w-fit sm:flex gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
         <button
           onClick={() => setTab('tagihan')}
-          className={`h-9 px-4 rounded-xl text-xs font-semibold transition ${
-            tab === 'tagihan' ? 'bg-blue-800 text-white' : 'text-slate-700 hover:bg-slate-50'
-          }`}
+          className={`h-9 px-4 rounded-xl text-xs font-semibold transition ${tab === 'tagihan' ? 'bg-blue-800 text-white' : 'text-slate-700 hover:bg-slate-50'
+            }`}
         >
           Tagihan Iuran ({tagihan.length})
         </button>
         <button
           onClick={() => setTab('kas')}
-          className={`h-9 px-4 rounded-xl text-xs font-semibold transition ${
-            tab === 'kas' ? 'bg-blue-800 text-white' : 'text-slate-700 hover:bg-slate-50'
-          }`}
+          className={`h-9 px-4 rounded-xl text-xs font-semibold transition ${tab === 'kas' ? 'bg-blue-800 text-white' : 'text-slate-700 hover:bg-slate-50'
+            }`}
         >
           Buku Kas ({kasList.length})
         </button>
@@ -210,7 +209,7 @@ export function KeuanganPage() {
 
       <div className="space-y-2.5 md:rounded-2xl md:bg-white md:border md:border-slate-200/80 md:shadow-xs md:overflow-hidden">
         {loading ? (
-          <div className="py-12 text-center text-xs text-slate-500">Memuat data keuangan...</div>
+          <LoadingSection label="Memuat data keuangan..." />
         ) : tab === 'tagihan' ? (
           <>
             {/* Mobile 2-Column Tagihan Cards */}
@@ -264,9 +263,8 @@ export function KeuanganPage() {
                     <div className="mt-auto space-y-2 pt-2 border-t border-slate-100">
                       <div className="flex items-center justify-between gap-1">
                         <span
-                          className={`text-sm font-bold tabular-nums ${
-                            isLunas ? 'text-emerald-700' : 'text-slate-900'
-                          }`}
+                          className={`text-sm font-bold tabular-nums ${isLunas ? 'text-emerald-700' : 'text-slate-900'
+                            }`}
                         >
                           {formatRupiah(t.total_tagihan)}
                         </span>
@@ -348,79 +346,79 @@ export function KeuanganPage() {
               })}
             </div>
             <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-                <tr>
-                  <th className="px-5 py-3">Periode</th>
-                  <th className="px-5 py-3">Kepala Keluarga</th>
-                  <th className="px-5 py-3">Rincian (Kas + Sampah + Keamanan)</th>
-                  <th className="px-5 py-3">Total</th>
-                  <th className="px-5 py-3">Bukti &amp; Status</th>
-                  <th className="px-5 py-3">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {tagihan.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 font-bold text-slate-900">{t.periode}</td>
-                    <td className="px-5 py-3.5">
-                      <div className="font-semibold text-slate-900">{t.kepala_keluarga}</div>
-                      <div className="text-xs text-slate-500">{t.alamat}</div>
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-slate-600">
-                      {formatRupiah(t.nominal_kas)} + {formatRupiah(t.nominal_sampah)} +{' '}
-                      {formatRupiah(t.nominal_keamanan)}
-                    </td>
-                    <td className="px-5 py-3.5 font-bold text-slate-900">{formatRupiah(t.total_tagihan)}</td>
-                    <td className="px-5 py-3.5 space-y-1">
-                      <StatusBadge status={t.status} />
-                      {t.bukti_bayar_url && (
-                        <div>
-                          <a
-                            href={t.bukti_bayar_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs font-semibold text-[#1931C4] hover:underline"
-                          >
-                            Lihat Bukti Transfer
-                          </a>
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex flex-wrap gap-2">
-                        {t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi' && (
-                          <button
-                            onClick={() => setPayTarget(t)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#1931C4] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#08174A]"
-                          >
-                            <Upload className="h-3.5 w-3.5" /> Bayar / Upload Bukti
-                          </button>
-                        )}
-                        {isBendahara && t.status !== 'Lunas' && (
-                          <>
-                            <button
-                              onClick={() => handleVerifyTagihan(t.id, 'lunas')}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
-                            >
-                              <CheckCircle className="h-3.5 w-3.5" /> Verifikasi Lunas
-                            </button>
-                            {t.status === 'Menunggu Verifikasi' && (
-                              <button
-                                onClick={() => handleVerifyTagihan(t.id, 'tolak')}
-                                className="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2.5 py-1.5 text-xs font-bold text-rose-700"
-                              >
-                                <XCircle className="h-3.5 w-3.5" /> Tolak
-                              </button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </td>
+              <table className="w-full text-sm text-left">
+                <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th className="px-5 py-3">Periode</th>
+                    <th className="px-5 py-3">Kepala Keluarga</th>
+                    <th className="px-5 py-3">Rincian (Kas + Sampah + Keamanan)</th>
+                    <th className="px-5 py-3">Total</th>
+                    <th className="px-5 py-3">Bukti &amp; Status</th>
+                    <th className="px-5 py-3">Aksi</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {tagihan.map((t) => (
+                    <tr key={t.id} className="hover:bg-slate-50">
+                      <td className="px-5 py-3.5 font-bold text-slate-900">{t.periode}</td>
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold text-slate-900">{t.kepala_keluarga}</div>
+                        <div className="text-xs text-slate-500">{t.alamat}</div>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-slate-600">
+                        {formatRupiah(t.nominal_kas)} + {formatRupiah(t.nominal_sampah)} +{' '}
+                        {formatRupiah(t.nominal_keamanan)}
+                      </td>
+                      <td className="px-5 py-3.5 font-bold text-slate-900">{formatRupiah(t.total_tagihan)}</td>
+                      <td className="px-5 py-3.5 space-y-1">
+                        <StatusBadge status={t.status} />
+                        {t.bukti_bayar_url && (
+                          <div>
+                            <a
+                              href={t.bukti_bayar_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-xs font-semibold text-[#1931C4] hover:underline"
+                            >
+                              Lihat Bukti Transfer
+                            </a>
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex flex-wrap gap-2">
+                          {t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi' && (
+                            <button
+                              onClick={() => setPayTarget(t)}
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#1931C4] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#08174A]"
+                            >
+                              <Upload className="h-3.5 w-3.5" /> Bayar / Upload Bukti
+                            </button>
+                          )}
+                          {isBendahara && t.status !== 'Lunas' && (
+                            <>
+                              <button
+                                onClick={() => handleVerifyTagihan(t.id, 'lunas')}
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                              >
+                                <CheckCircle className="h-3.5 w-3.5" /> Verifikasi Lunas
+                              </button>
+                              {t.status === 'Menunggu Verifikasi' && (
+                                <button
+                                  onClick={() => handleVerifyTagihan(t.id, 'tolak')}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2.5 py-1.5 text-xs font-bold text-rose-700"
+                                >
+                                  <XCircle className="h-3.5 w-3.5" /> Tolak
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </>
         ) : (
@@ -431,9 +429,8 @@ export function KeuanganPage() {
                 <div key={k.id} className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs flex flex-col justify-between gap-2 min-w-0">
                   <div className="space-y-1 min-w-0">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        k.jenis === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                      }`}
+                      className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${k.jenis === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                        }`}
                     >
                       {k.jenis}
                     </span>
@@ -442,9 +439,8 @@ export function KeuanganPage() {
                   </div>
                   <div className="pt-1.5 border-t border-slate-100 space-y-0.5">
                     <div
-                      className={`text-xs sm:text-sm font-bold tabular-nums ${
-                        k.jenis === 'Masuk' ? 'text-emerald-700' : 'text-rose-700'
-                      }`}
+                      className={`text-xs sm:text-sm font-bold tabular-nums ${k.jenis === 'Masuk' ? 'text-emerald-700' : 'text-rose-700'
+                        }`}
                     >
                       {k.jenis === 'Masuk' ? '+' : '-'} {formatRupiah(k.nominal)}
                     </div>
@@ -454,57 +450,55 @@ export function KeuanganPage() {
               ))}
             </div>
             <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-                <tr>
-                  <th className="px-5 py-3">Tanggal</th>
-                  <th className="px-5 py-3">Jenis</th>
-                  <th className="px-5 py-3">Kategori</th>
-                  <th className="px-5 py-3">Deskripsi</th>
-                  <th className="px-5 py-3 text-right">Nominal</th>
-                  <th className="px-5 py-3">Nota</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {kasList.map((k) => (
-                  <tr key={k.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 text-slate-600">{k.tanggal}</td>
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                          k.jenis === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                        }`}
-                      >
-                        {k.jenis}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 font-semibold text-slate-800">{k.kategori}</td>
-                    <td className="px-5 py-3.5 text-slate-700">{k.deskripsi}</td>
-                    <td
-                      className={`px-5 py-3.5 text-right font-bold ${
-                        k.jenis === 'Masuk' ? 'text-emerald-700' : 'text-rose-700'
-                      }`}
-                    >
-                      {k.jenis === 'Masuk' ? '+' : '-'} {formatRupiah(k.nominal)}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      {k.nota_url ? (
-                        <a
-                          href={k.nota_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#1931C4] hover:underline"
-                        >
-                          <Receipt className="h-3.5 w-3.5" /> Nota
-                        </a>
-                      ) : (
-                        <span className="text-xs text-slate-400">-</span>
-                      )}
-                    </td>
+              <table className="w-full text-sm text-left">
+                <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th className="px-5 py-3">Tanggal</th>
+                    <th className="px-5 py-3">Jenis</th>
+                    <th className="px-5 py-3">Kategori</th>
+                    <th className="px-5 py-3">Deskripsi</th>
+                    <th className="px-5 py-3 text-right">Nominal</th>
+                    <th className="px-5 py-3">Nota</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {kasList.map((k) => (
+                    <tr key={k.id} className="hover:bg-slate-50">
+                      <td className="px-5 py-3.5 text-slate-600">{k.tanggal}</td>
+                      <td className="px-5 py-3.5">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${k.jenis === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }`}
+                        >
+                          {k.jenis}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 font-semibold text-slate-800">{k.kategori}</td>
+                      <td className="px-5 py-3.5 text-slate-700">{k.deskripsi}</td>
+                      <td
+                        className={`px-5 py-3.5 text-right font-bold ${k.jenis === 'Masuk' ? 'text-emerald-700' : 'text-rose-700'
+                          }`}
+                      >
+                        {k.jenis === 'Masuk' ? '+' : '-'} {formatRupiah(k.nominal)}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {k.nota_url ? (
+                          <a
+                            href={k.nota_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#1931C4] hover:underline"
+                          >
+                            <Receipt className="h-3.5 w-3.5" /> Nota
+                          </a>
+                        ) : (
+                          <span className="text-xs text-slate-400">-</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </>
         )}

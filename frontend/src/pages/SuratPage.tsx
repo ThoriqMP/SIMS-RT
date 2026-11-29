@@ -4,6 +4,7 @@ import { Check, Download, FilePlus2, QrCode, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, getAuthFileUrl } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
+import { LoadingSection } from '../components/LoadingState';
 
 const JENIS_SURAT = [
   'Pengantar KTP/KK',
@@ -130,7 +131,7 @@ export function SuratPage() {
 
       <div className="space-y-2.5 md:rounded-2xl md:bg-white md:border md:border-slate-200/80 md:shadow-xs md:overflow-hidden">
         {loading ? (
-          <div className="py-12 text-center text-xs text-slate-500">Memuat daftar surat...</div>
+          <LoadingSection label="Memuat daftar surat..." />
         ) : (
           <>
             {/* Mobile 2-Column Compact Cards */}

@@ -4,6 +4,7 @@ import { Calendar, Camera, MapPin, Trash2, UserCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, roleLabel } from '../lib/api';
 import { PublicLayout } from '../components/PublicLayout';
+import { LoadingSection } from '../components/LoadingState';
 
 const KATEGORI_LIST = ['Semua', 'Kerja Bakti', 'Kesehatan & Sosial', 'Perayaan Warga', 'Musyawarah'];
 
@@ -79,93 +80,91 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
         ) : null}
       </div>
 
-        {/* Category Filter */}
-        <div className="flex flex-wrap gap-2">
-          {KATEGORI_LIST.map((kat) => (
-            <button
-              key={kat}
-              onClick={() => setFilter(kat)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
-                filter === kat
-                  ? 'bg-[#08174A] text-white'
-                  : 'bg-[#F4F7FF] text-[#08174A] border border-slate-200 hover:bg-[#A6D4FF]/50'
+      {/* Category Filter */}
+      <div className="flex flex-wrap gap-2">
+        {KATEGORI_LIST.map((kat) => (
+          <button
+            key={kat}
+            onClick={() => setFilter(kat)}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${filter === kat
+                ? 'bg-[#08174A] text-white'
+                : 'bg-[#F4F7FF] text-[#08174A] border border-slate-200 hover:bg-[#A6D4FF]/50'
               }`}
-            >
-              {kat}
-            </button>
-          ))}
+          >
+            {kat}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+          <LoadingSection label="Memuat galeri kegiatan..." />
+      ) : items.length === 0 ? (
+        <div className="rounded-3xl border-[1.5px] border-[#08174A] bg-[#F4F7FF] p-12 text-center text-sm text-slate-600">
+          Belum ada dokumentasi kegiatan untuk kategori ini.
         </div>
-
-        {loading ? (
-          <div className="py-16 text-center text-sm text-slate-500">Memuat galeri kegiatan...</div>
-        ) : items.length === 0 ? (
-          <div className="rounded-3xl border-[1.5px] border-[#08174A] bg-[#F4F7FF] p-12 text-center text-sm text-slate-600">
-            Belum ada dokumentasi kegiatan untuk kategori ini.
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
-            {items.map((g, idx) => {
-              const canDelete = user && (isOfficer || g.created_by === user.id);
-              const isFeatured = idx === 0 && filter === 'Semua' && items.length >= 4;
-              return (
-                <article
-                  key={g.id}
-                  onClick={() => setLightboxItem(g)}
-                  className={`rt-card-bento group rounded-3xl overflow-hidden bg-white cursor-pointer flex flex-col justify-between transition hover:-translate-y-0.5 ${
-                    isFeatured ? 'lg:col-span-2' : ''
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
+          {items.map((g, idx) => {
+            const canDelete = user && (isOfficer || g.created_by === user.id);
+            const isFeatured = idx === 0 && filter === 'Semua' && items.length >= 4;
+            return (
+              <article
+                key={g.id}
+                onClick={() => setLightboxItem(g)}
+                className={`rt-card-bento group rounded-3xl overflow-hidden bg-white cursor-pointer flex flex-col justify-between transition hover:-translate-y-0.5 ${isFeatured ? 'lg:col-span-2' : ''
                   }`}
-                >
-                  <div className={`relative bg-[#EFF5FF] overflow-hidden ${isFeatured ? 'h-64' : 'h-52'}`}>
-                    <img
-                      src={g.foto_url}
-                      alt={g.judul}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                    />
-                    <span className="absolute top-3 left-3 rounded-lg bg-[#08174A]/90 px-2.5 py-1 text-[11px] font-bold text-[#A6D4FF]">
-                      {g.kategori}
-                    </span>
-                    {canDelete && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDelete(g.id);
-                        }}
-                        className="absolute top-3 right-3 rounded-lg bg-white/95 p-1.5 text-slate-600 hover:text-rose-600 shadow-xs"
-                        title="Hapus dokumentasi"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
+              >
+                <div className={`relative bg-[#EFF5FF] overflow-hidden ${isFeatured ? 'h-64' : 'h-52'}`}>
+                  <img
+                    src={g.foto_url}
+                    alt={g.judul}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  />
+                  <span className="absolute top-3 left-3 rounded-lg bg-[#08174A]/90 px-2.5 py-1 text-[11px] font-bold text-[#A6D4FF]">
+                    {g.kategori}
+                  </span>
+                  {canDelete && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(g.id);
+                      }}
+                      className="absolute top-3 right-3 rounded-lg bg-white/95 p-1.5 text-slate-600 hover:text-rose-600 shadow-xs"
+                      title="Hapus dokumentasi"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="p-6 space-y-2.5 flex-1 flex flex-col justify-between">
+                  <div className="space-y-1.5">
+                    <h2 className="font-extrabold text-lg text-[#08174A] leading-snug group-hover:text-[#1931C4]">
+                      {g.judul}
+                    </h2>
+                    <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">{g.deskripsi}</p>
                   </div>
 
-                  <div className="p-6 space-y-2.5 flex-1 flex flex-col justify-between">
-                    <div className="space-y-1.5">
-                      <h2 className="font-extrabold text-lg text-[#08174A] leading-snug group-hover:text-[#1931C4]">
-                        {g.judul}
-                      </h2>
-                      <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">{g.deskripsi}</p>
+                  <div className="pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-500">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[#1931C4] inline-flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5" /> {g.tanggal_kegiatan}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-slate-600 font-semibold">
+                        <UserCheck className="h-3.5 w-3.5 text-[#1931C4]" /> {g.diwartakan_oleh}
+                      </span>
                     </div>
-
-                    <div className="pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-500">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#1931C4] inline-flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5" /> {g.tanggal_kegiatan}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-slate-600 font-semibold">
-                          <UserCheck className="h-3.5 w-3.5 text-[#1931C4]" /> {g.diwartakan_oleh}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1 truncate">
-                        <MapPin className="h-3.5 w-3.5 shrink-0" /> {g.lokasi}
-                      </div>
+                    <div className="flex items-center gap-1 truncate">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" /> {g.lokasi}
                     </div>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
 
       {/* Lightbox / Article Reader */}
       {lightboxItem && (

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
 import { SubPageHeader } from '../components/ProfilHeader';
+import { LoadingSection } from '../components/LoadingState';
 
 export function ProfilKeluargaPage() {
   const { user, kk, refreshProfile } = useAuth();
@@ -223,7 +224,7 @@ export function ProfilKeluargaPage() {
           </div>
 
           {loading ? (
-            <div className="py-8 text-center text-sm text-slate-500">Memuat data anggota keluarga...</div>
+            <LoadingSection label="Memuat data anggota keluarga..." compact />
           ) : members.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-6 text-center text-xs sm:text-sm text-slate-500">
               Belum ada data anggota keluarga yang tertaut ke akun Anda.

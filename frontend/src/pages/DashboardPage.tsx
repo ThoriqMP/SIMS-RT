@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, formatRupiah, roleLabel } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
+import { LoadingSection } from '../components/LoadingState';
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -38,7 +39,7 @@ export function DashboardPage() {
   }, []);
 
   if (loading) {
-    return <div className="py-12 text-center text-slate-500 text-sm">Memuat dasbor SIM-RT...</div>;
+    return <LoadingSection label="Memuat dasbor SIM-RT..." />;
   }
 
   const totalGender = (demo?.gender?.lakiLaki || 0) + (demo?.gender?.perempuan || 0) || 1;
