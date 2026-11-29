@@ -107,7 +107,7 @@ export function LandingPage() {
       {/* Hero Section (Split 2-col editorial + custom geometric SVG illustration) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pt-10 sm:pb-12 lg:pt-16 lg:pb-14">
         <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-          <div className="lg:col-span-6 space-y-4 sm:space-y-6">
+          <div className="lg:col-span-6 min-w-0 space-y-4 sm:space-y-6">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#A6D4FF] px-2.5 py-1 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#08174A]">
               <MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               Portal Resmi {settings?.nama_rt || 'RT 003 WAHANA CIKARANG'}
@@ -362,7 +362,7 @@ export function LandingPage() {
       {/* Mid Callout Banner: Verifikasi QR Publik (Matching "Let's make things happen") */}
       <section id="verifikasi" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12 lg:pb-16">
         <div className="rounded-2xl sm:rounded-3xl bg-[#EFF5FF] border-[1.5px] border-[#08174A] p-5 sm:p-8 lg:p-12 grid lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-          <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+          <div className="lg:col-span-7 min-w-0 space-y-3 sm:space-y-4">
             <div className="inline-flex items-center gap-2 rounded-lg bg-[#A6D4FF] px-2.5 py-1 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#08174A]">
               <QrCode className="h-3.5 w-3.5" /> Verifikasi Dokumen Publik
             </div>
@@ -380,7 +380,7 @@ export function LandingPage() {
                 placeholder="Masukkan kode token QR dokumen..."
                 value={qrTokenInput}
                 onChange={(e) => setQrTokenInput(e.target.value)}
-                className="flex-1 rounded-xl bg-white border-[1.5px] border-[#08174A] px-4 py-3 text-sm text-[#08174A] placeholder:text-slate-400 focus:border-[#1931C4] focus:outline-none"
+                className="w-full min-w-0 flex-1 rounded-xl bg-white border-[1.5px] border-[#08174A] px-4 py-3 text-sm text-[#08174A] placeholder:text-slate-400 focus:border-[#1931C4] focus:outline-none"
               />
               <button
                 type="submit"
@@ -419,9 +419,9 @@ export function LandingPage() {
           </p>
         </div>
 
-        <div className="rounded-3xl bg-[#08174A] text-white p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/15 gap-8 lg:gap-0">
+        <div className="rounded-2xl sm:rounded-3xl bg-[#08174A] text-white p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/15 gap-6 sm:gap-8 lg:gap-0">
           {/* Col 1 (5 cols): Arus Kas, Radial Donut Gauge, Comparison Bar & Monthly Spark Chart */}
-          <div className="lg:col-span-5 lg:pr-8 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-5 min-w-0 lg:pr-8 flex flex-col justify-between gap-6">
             <div className="space-y-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -545,7 +545,7 @@ export function LandingPage() {
           </div>
 
           {/* Col 2 (4 cols): Meteran Stok Inventaris (Progress Bars) */}
-          <div className="pt-8 lg:pt-0 lg:px-8 lg:col-span-4 flex flex-col justify-between gap-6">
+          <div className="pt-6 lg:pt-0 lg:px-8 lg:col-span-4 min-w-0 flex flex-col justify-between gap-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="text-xs font-bold uppercase tracking-wider text-[#A6D4FF]">
@@ -603,7 +603,7 @@ export function LandingPage() {
           </div>
 
           {/* Col 3 (3 cols): Timeline Arsip Laporan Resmi + Mini QR Stamp */}
-          <div className="pt-8 lg:pt-0 lg:pl-8 lg:col-span-3 flex flex-col justify-between gap-6">
+          <div className="pt-6 lg:pt-0 lg:pl-8 lg:col-span-3 min-w-0 flex flex-col justify-between gap-6">
             <div className="space-y-4">
               <div className="text-xs font-bold uppercase tracking-wider text-[#A6D4FF]">
                 Laporan Resmi Terpublikasi

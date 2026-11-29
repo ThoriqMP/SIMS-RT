@@ -35,12 +35,12 @@ export function PublicLayout({ children, settings: propSettings }: Props) {
     `transition ${isActive ? 'text-[#1931C4] font-bold underline underline-offset-8 decoration-2' : 'hover:text-[#1931C4]'}`;
 
   const floatingItemCls = (active: boolean) =>
-    `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1 text-[10px] font-bold leading-tight transition ${
-      active ? 'bg-[#08174A] text-white shadow-xs' : 'text-[#08174A]/75 hover:bg-[#08174A]/5 hover:text-[#08174A]'
+    `flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 px-1 text-[10px] font-bold leading-tight transition ${
+      active ? 'bg-[#08174A] text-white shadow-sm' : 'text-[#08174A]/75 hover:bg-[#08174A]/5 hover:text-[#08174A]'
     }`;
 
   return (
-    <div className="min-h-screen bg-white text-[#08174A] flex flex-col">
+    <div className="min-h-screen bg-white text-[#08174A] flex flex-col overflow-x-clip">
       {/* Shared Portal Publik Navbar */}
       <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-3">
@@ -173,7 +173,7 @@ export function PublicLayout({ children, settings: propSettings }: Props) {
       {/* Floating Glass Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi Portal Mobile"
-        className="lg:hidden fixed bottom-3.5 inset-x-3 z-50 mx-auto max-w-md rounded-2xl bg-white/75 backdrop-blur-xl border border-white/80 shadow-[0_8px_32px_rgba(8,23,74,0.18)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
+        className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[360px] rounded-full bg-white/70 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 shadow-[0_12px_32px_-4px_rgba(8,23,74,0.22)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
       >
         <NavLink to="/" end className={({ isActive }) => floatingItemCls(isActive)}>
           <Home className="h-4 w-4" />

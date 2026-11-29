@@ -100,7 +100,7 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFF] text-[#08174A]">
+    <div className="min-h-screen flex bg-[#F8FAFF] text-[#08174A] overflow-x-clip">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200">
         <div className="p-5 border-b border-slate-200 flex items-center gap-3">
@@ -265,7 +265,7 @@ export function Layout() {
       {/* Floating Glass Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi Dasbor Mobile"
-        className="lg:hidden fixed bottom-3.5 inset-x-3 z-40 mx-auto max-w-md rounded-2xl bg-white/75 backdrop-blur-xl border border-white/80 shadow-[0_8px_32px_rgba(8,23,74,0.18)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
+        className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-[360px] rounded-full bg-white/70 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 shadow-[0_12px_32px_-4px_rgba(8,23,74,0.22)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
       >
         {[
           { to: '/dasbor', label: 'Dasbor', icon: Home },
@@ -281,9 +281,9 @@ export function Layout() {
               to={item.to}
               end={item.to === '/dasbor'}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1 text-[10px] font-bold leading-tight transition ${
+                `flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 px-1 text-[10px] font-bold leading-tight transition ${
                   isActive
-                    ? 'bg-[#1931C4] text-white shadow-xs'
+                    ? 'bg-[#1931C4] text-white shadow-sm'
                     : 'text-[#08174A]/75 hover:bg-[#08174A]/5 hover:text-[#08174A]'
                 }`
               }
