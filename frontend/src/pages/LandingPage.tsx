@@ -687,7 +687,7 @@ export function LandingPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-6">
           {(portal?.pengumuman || []).slice(0, 3).map((item: any) => {
             const canDelete = user && (canPinAnn || item.created_by === user.id);
             return (

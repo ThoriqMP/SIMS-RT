@@ -229,37 +229,27 @@ export function ProfilKeluargaPage() {
               Belum ada data anggota keluarga yang tertaut ke akun Anda.
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               {members.map((m) => (
-                <div key={m.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="font-extrabold text-sm text-[#08174A]">{m.nama_lengkap}</div>
-                      <div className="text-xs text-slate-500">
-                        {m.hubungan_keluarga} • {m.pekerjaan}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                <div key={m.id} className="rounded-2xl border border-slate-200/80 bg-[#F8FAFF] p-3 flex flex-col justify-between gap-2 min-w-0">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center justify-between gap-1">
                       <StatusBadge status={m.status_hidup} />
                       <button
                         type="button"
                         onClick={() => openEditMember(m)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2 py-1 text-[11px] font-bold text-[#1931C4] hover:bg-slate-50"
+                        className="inline-flex items-center gap-0.5 rounded-lg bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-[#1931C4]"
                       >
-                        <Pencil className="h-3 w-3" /> Edit
+                        <Pencil className="h-2.5 w-2.5" /> Edit
                       </button>
                     </div>
+                    <div className="font-bold text-xs sm:text-sm text-[#08174A] line-clamp-1 pt-0.5">{m.nama_lengkap}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{m.hubungan_keluarga}</div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-white border border-slate-200/80 p-2.5 text-xs">
-                    <div>
-                      <div className="text-[10px] font-bold uppercase text-slate-400">NIK</div>
-                      <div className="font-mono text-slate-700 truncate">{m.nik}</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-bold uppercase text-slate-400">Gender &amp; Usia</div>
-                      <div className="font-semibold text-slate-700">
-                        {m.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan'} • {m.umur} th
-                      </div>
+                  <div className="rounded-xl bg-white border border-slate-200/80 p-2 text-[11px] space-y-0.5">
+                    <div className="font-mono text-slate-700 truncate tabular-nums">{m.nik}</div>
+                    <div className="text-slate-500">
+                      {m.jenis_kelamin} • {m.umur} th
                     </div>
                   </div>
                 </div>

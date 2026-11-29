@@ -259,38 +259,30 @@ export function KependudukanPage() {
           <div className="py-12 text-center text-slate-500 text-sm">Memuat data kependudukan...</div>
         ) : tab === 'warga' ? (
           <>
-            <div className="md:hidden p-3.5 space-y-3">
+            <div className="md:hidden p-3 grid grid-cols-2 gap-2.5">
               {wargaList.map((w) => (
-                <div key={w.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="font-extrabold text-sm text-[#08174A]">{w.nama_lengkap}</div>
-                      <div className="text-xs text-slate-500">{w.pekerjaan} • {w.hubungan_keluarga}</div>
+                <div key={w.id} className="rounded-xl border border-slate-200/80 bg-[#F8FAFF] p-3 flex flex-col justify-between gap-2 min-w-0">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-start justify-between gap-1">
+                      <StatusBadge status={w.status_hidup} />
                     </div>
-                    <StatusBadge status={w.status_hidup} />
+                    <div className="font-bold text-xs sm:text-sm text-[#08174A] line-clamp-1 pt-0.5">{w.nama_lengkap}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{w.hubungan_keluarga}</div>
+                    <div className="font-mono text-[10px] text-slate-600 truncate tabular-nums">{w.nik}</div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-white border border-slate-200/80 p-2.5 text-xs">
-                    <div>
-                      <div className="text-[10px] font-bold uppercase text-slate-400">NIK</div>
-                      <div className="font-mono text-slate-700 truncate">{w.nik}</div>
+                  <div className="pt-1.5 border-t border-slate-200/70 space-y-1">
+                    <div className="text-[11px] font-semibold text-slate-700">
+                      {w.jenis_kelamin} • {w.umur} th
                     </div>
-                    <div>
-                      <div className="text-[10px] font-bold uppercase text-slate-400">Gender &amp; Usia</div>
-                      <div className="font-semibold text-slate-700">{w.jenis_kelamin} • {w.umur} th</div>
+                    <div className="text-[11px] text-slate-500 truncate">{w.alamat}</div>
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      <StatusBadge status={w.status_ekonomi} />
                     </div>
-                    <div className="col-span-2">
-                      <div className="text-[10px] font-bold uppercase text-slate-400">Alamat</div>
-                      <div className="text-slate-700">{w.alamat}</div>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <StatusBadge status={w.status_hunian} />
-                    <StatusBadge status={w.status_ekonomi} />
                   </div>
                 </div>
               ))}
               {wargaList.length === 0 && (
-                <div className="py-8 text-center text-sm text-slate-500">Tidak ada data warga yang cocok.</div>
+                <div className="col-span-2 py-8 text-center text-xs text-slate-500">Tidak ada data warga yang cocok.</div>
               )}
             </div>
             <div className="hidden md:block overflow-x-auto">
@@ -345,30 +337,26 @@ export function KependudukanPage() {
           </>
         ) : tab === 'kk' ? (
           <>
-            <div className="md:hidden p-3.5 space-y-3">
+            <div className="md:hidden p-3 grid grid-cols-2 gap-2.5">
               {kkList.map((k) => (
-                <div key={k.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="font-extrabold text-sm text-[#08174A]">{k.kepala_keluarga}</div>
-                      <div className="font-mono text-xs text-slate-500 mt-0.5">KK: {k.no_kk}</div>
+                <div key={k.id} className="rounded-xl border border-slate-200/80 bg-[#F8FAFF] p-3 flex flex-col justify-between gap-2 min-w-0">
+                  <div className="space-y-1 min-w-0">
+                    <div className="font-bold text-xs sm:text-sm text-[#08174A] line-clamp-1">{k.kepala_keluarga}</div>
+                    <div className="font-mono text-[10px] text-slate-500 truncate tabular-nums">{k.no_kk}</div>
+                    <div className="text-[11px] text-slate-600 line-clamp-2">{k.alamat}</div>
+                  </div>
+                  <div className="pt-1.5 border-t border-slate-200/70 space-y-1.5">
+                    <div className="text-[11px] font-semibold text-[#1931C4] flex items-center gap-1">
+                      <Users className="h-3 w-3 shrink-0" /> {k.jumlah_anggota} jiwa
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-xs font-bold text-[#1931C4] shrink-0">
-                      <Users className="h-3 w-3" /> {k.jumlah_anggota} jiwa
-                    </span>
-                  </div>
-                  <div className="rounded-xl bg-white border border-slate-200/80 p-2.5 text-xs text-slate-600">
-                    {k.alamat}
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap gap-1">
                       <StatusBadge status={k.status_hunian} />
                       <StatusBadge status={k.status_ekonomi} />
                     </div>
                     {isOfficer && (
                       <button
                         onClick={() => toggleEkonomi(k)}
-                        className="rounded-lg bg-white border border-[#1931C4]/30 px-2.5 py-1 text-xs font-bold text-[#1931C4]"
+                        className="w-full rounded-lg bg-white border border-[#1931C4]/30 py-1 text-[11px] font-bold text-[#1931C4]"
                       >
                         Ubah Ekonomi
                       </button>
@@ -425,16 +413,12 @@ export function KependudukanPage() {
           </>
         ) : (
           <>
-            <div className="md:hidden p-3.5 space-y-3">
+            <div className="md:hidden p-3 grid grid-cols-2 gap-2.5">
               {mutasiList.map((m) => (
-                <div key={m.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-extrabold text-sm text-[#08174A]">{m.nama_warga}</div>
-                      <div className="font-mono text-xs text-slate-500">{m.nik_warga || '-'}</div>
-                    </div>
+                <div key={m.id} className="rounded-xl border border-slate-200/80 bg-[#F8FAFF] p-3 flex flex-col justify-between gap-2 min-w-0">
+                  <div className="space-y-1 min-w-0">
                     <span
-                      className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0 ${
+                      className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         m.jenis_mutasi === 'Lahir' || m.jenis_mutasi === 'Datang'
                           ? 'bg-emerald-100 text-emerald-800'
                           : 'bg-amber-100 text-amber-800'
@@ -442,14 +426,12 @@ export function KependudukanPage() {
                     >
                       {m.jenis_mutasi}
                     </span>
+                    <div className="font-bold text-xs sm:text-sm text-[#08174A] line-clamp-1 pt-0.5">{m.nama_warga}</div>
+                    <div className="text-[11px] text-slate-600 line-clamp-2">{m.keterangan}</div>
                   </div>
-                  <div className="rounded-xl bg-white border border-slate-200/80 p-2.5 text-xs text-slate-700 space-y-1">
-                    <div>{m.keterangan}</div>
-                    {m.dokumen_pendukung && (
-                      <div className="text-[11px] text-slate-500">Dokumen: {m.dokumen_pendukung}</div>
-                    )}
+                  <div className="text-[11px] font-semibold text-slate-500 tabular-nums pt-1 border-t border-slate-200/60">
+                    {m.tanggal_kejadian}
                   </div>
-                  <div className="text-[11px] font-semibold text-slate-400">{m.tanggal_kejadian}</div>
                 </div>
               ))}
             </div>

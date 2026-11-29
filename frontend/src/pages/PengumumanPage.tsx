@@ -132,7 +132,7 @@ export function PengumumanPage() {
             Belum ada pengumuman untuk kategori ini.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
             {items.map((item) => {
               const canDelete = user && (canPin || item.created_by === user.id);
               return (

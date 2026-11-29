@@ -204,24 +204,25 @@ export function DashboardPage() {
             <h2 className="text-sm font-semibold text-slate-900">Publikasi Laporan Resmi</h2>
           </div>
 
-          <div className="space-y-2.5 flex-1">
+          <div className="grid grid-cols-2 lg:grid-cols-1 gap-2.5 flex-1">
             {publikasi.length === 0 ? (
-              <p className="text-xs text-slate-500">Belum ada laporan yang dipublikasikan.</p>
+              <p className="col-span-2 text-xs text-slate-500">Belum ada laporan yang dipublikasikan.</p>
             ) : (
               publikasi.slice(0, 4).map((pub) => (
-                <div key={pub.id} className="rounded-xl border border-slate-200/80 p-3 bg-slate-50">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="font-semibold text-sm text-slate-900 leading-snug">{pub.judul}</div>
-                    <StatusBadge status="Disetujui" />
-                  </div>
-                  <div className="text-xs text-slate-500 mt-1 tabular-nums">
-                    {pub.ditandatangani_oleh} • {pub.periode_label}
+                <div key={pub.id} className="rounded-xl border border-slate-200/80 p-3 bg-slate-50 min-w-0 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-start justify-between gap-1.5">
+                      <div className="font-semibold text-xs sm:text-sm text-slate-900 leading-snug line-clamp-2">{pub.judul}</div>
+                    </div>
+                    <div className="text-[11px] sm:text-xs text-slate-500 mt-1 tabular-nums truncate">
+                      {pub.periode_label}
+                    </div>
                   </div>
                   <Link
                     to={`/verifikasi/${pub.qr_token}`}
                     className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
                   >
-                    <FileCheck className="h-3.5 w-3.5" /> Lihat Pengesahan QR
+                    <FileCheck className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Lihat QR</span>
                   </Link>
                 </div>
               ))
@@ -239,26 +240,26 @@ export function DashboardPage() {
           </Link>
         </div>
 
-        {/* Mobile Compact Rows */}
-        <div className="md:hidden divide-y divide-slate-100">
-          {suratList.slice(0, 5).map((s) => (
+        {/* Mobile 2-Column Cards */}
+        <div className="md:hidden p-3 grid grid-cols-2 gap-2.5">
+          {suratList.slice(0, 6).map((s) => (
             <Link
               key={s.id}
               to="/surat"
-              className="px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition"
+              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 flex flex-col justify-between gap-2 min-w-0 hover:bg-slate-50 transition"
             >
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-900 truncate">{s.jenis_surat}</div>
-                <div className="text-xs text-slate-500 truncate">{s.nama_pemohon || s.pengirim_asal || '-'}</div>
+              <div className="min-w-0 space-y-1">
+                <div className="text-xs font-semibold text-slate-900 line-clamp-2 leading-snug">{s.jenis_surat}</div>
+                <div className="text-[11px] text-slate-500 truncate">{s.nama_pemohon || s.pengirim_asal || '-'}</div>
               </div>
-              <div className="flex flex-col items-end gap-1 shrink-0">
+              <div className="flex flex-col items-start gap-1 pt-1.5 border-t border-slate-200/60">
                 <StatusBadge status={s.status} />
-                <span className="text-xs text-slate-500 tabular-nums">{s.tanggal_surat}</span>
+                <span className="text-[11px] text-slate-500 tabular-nums">{s.tanggal_surat}</span>
               </div>
             </Link>
           ))}
           {suratList.length === 0 && (
-            <div className="py-6 text-center text-xs text-slate-500">Belum ada data pengajuan surat.</div>
+            <div className="col-span-2 py-6 text-center text-xs text-slate-500">Belum ada data pengajuan surat.</div>
           )}
         </div>
 

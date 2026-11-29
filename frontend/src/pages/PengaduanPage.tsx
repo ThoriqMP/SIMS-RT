@@ -115,62 +115,56 @@ export function PengaduanPage() {
           Tidak ada aduan untuk filter status ini.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
           {filteredItems.map((item) => (
             <div
               key={item.id}
-              className={`rounded-2xl bg-white p-3.5 sm:p-4 border shadow-xs space-y-2.5 ${
+              className={`rounded-2xl bg-white p-3 sm:p-4 border shadow-xs flex flex-col justify-between gap-2.5 min-w-0 ${
                 item.is_darurat ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200/80'
               }`}
             >
-              {/* Header Kartu */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {item.is_darurat === 1 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                      <AlertTriangle className="h-3 w-3" /> DARURAT
-                    </span>
-                  )}
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+              <div className="space-y-1.5 min-w-0">
+                {/* Header Kartu */}
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-slate-700 truncate max-w-[110px]">
                     {item.kategori}
                   </span>
+                  <StatusBadge status={item.status} />
                 </div>
-                <StatusBadge status={item.status} />
+
+                {/* Body Kartu */}
+                <h2 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug line-clamp-2">
+                  {item.judul}
+                </h2>
+                <div className="flex items-center gap-1 text-[11px] text-slate-500 truncate">
+                  <MapPin className="h-3 w-3 text-blue-700 shrink-0" />
+                  <span className="truncate">{item.lokasi}</span>
+                </div>
+                <p className="text-[11px] sm:text-xs text-slate-600 leading-relaxed line-clamp-2">{item.deskripsi}</p>
+
+                {item.foto_url && (
+                  <a href={item.foto_url} target="_blank" rel="noreferrer" className="block pt-1">
+                    <img
+                      src={item.foto_url}
+                      alt={item.judul}
+                      className="h-24 sm:h-36 w-full object-cover rounded-xl border border-slate-200/80"
+                    />
+                  </a>
+                )}
+
+                {item.tanggapan && (
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 text-[11px] sm:text-xs text-slate-700 leading-snug line-clamp-2">
+                    <span className="font-bold text-slate-900">Tanggapan: </span>
+                    {item.tanggapan}
+                  </div>
+                )}
               </div>
-
-              {/* Body Kartu */}
-              <div className="space-y-1">
-                <h2 className="text-sm font-semibold text-slate-900 leading-snug">{item.judul}</h2>
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                  <MapPin className="h-3.5 w-3.5 text-blue-700 shrink-0" />
-                  <span>{item.lokasi}</span>
-                  <span>•</span>
-                  <span>Pelapor: {item.nama_pelapor}</span>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 pt-0.5">{item.deskripsi}</p>
-              </div>
-
-              {item.foto_url && (
-                <a href={item.foto_url} target="_blank" rel="noreferrer" className="block">
-                  <img
-                    src={item.foto_url}
-                    alt={item.judul}
-                    className="h-36 w-full object-cover rounded-xl border border-slate-200/80"
-                  />
-                </a>
-              )}
-
-              {/* Box Tanggapan Pengurus */}
-              {item.tanggapan && (
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60 mt-2.5 text-xs text-slate-700 leading-relaxed">
-                  <span className="font-bold text-slate-900">Tanggapan Pengurus: </span>
-                  {item.tanggapan}
-                </div>
-              )}
 
               {/* Footer Kartu */}
-              <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span className="text-xs text-slate-400 tabular-nums">{item.created_at}</span>
+              <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                <span className="text-[10px] sm:text-xs text-slate-400 tabular-nums truncate">
+                  {item.created_at?.slice(0, 10)}
+                </span>
                 {isPengurus && (
                   <button
                     onClick={() => {
@@ -178,9 +172,9 @@ export function PengaduanPage() {
                       setHandleStatus(item.status === 'Menunggu' ? 'Diproses' : item.status);
                       setHandleTanggapan(item.tanggapan || '');
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs transition"
+                    className="w-full sm:w-auto px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-[11px] sm:text-xs transition text-center"
                   >
-                    Perbarui Status &amp; Tanggapi
+                    Perbarui Status
                   </button>
                 )}
               </div>

@@ -213,95 +213,74 @@ export function KeuanganPage() {
           <div className="py-12 text-center text-xs text-slate-500">Memuat data keuangan...</div>
         ) : tab === 'tagihan' ? (
           <>
-            {/* Mobile Compact Tagihan Cards */}
-            <div className="md:hidden space-y-2.5">
+            {/* Mobile 2-Column Tagihan Cards */}
+            <div className="md:hidden grid grid-cols-2 gap-2.5">
               {tagihan.map((t) => {
                 const isExpanded = expandedTagihanId === t.id;
                 return (
-                  <div key={t.id} className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-slate-900 truncate">{t.kepala_keluarga}</div>
-                        <div className="text-xs text-slate-500 truncate tabular-nums">
-                          {t.alamat} • {t.periode}
-                        </div>
+                  <div key={t.id} className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs flex flex-col justify-between gap-2 min-w-0">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <StatusBadge status={t.status} />
                       </div>
-                      <StatusBadge status={t.status} />
+                      <div className="text-xs sm:text-sm font-semibold text-slate-900 truncate pt-0.5">
+                        {t.kepala_keluarga}
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate tabular-nums">
+                        {t.periode} • {t.alamat}
+                      </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                      <div className="text-sm font-bold text-slate-900 tabular-nums">
-                        {formatRupiah(t.total_tagihan)}
+                    <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">
+                          {formatRupiah(t.total_tagihan)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedTagihanId(isExpanded ? null : t.id)}
+                          className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-700 shrink-0"
+                        >
+                          <span>Rincian</span>
+                          {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setExpandedTagihanId(isExpanded ? null : t.id)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700"
-                      >
-                        <span>Detail Rincian</span>
-                        {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                      </button>
-                    </div>
 
-                    {isExpanded && (
-                      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-50 border border-slate-200/60 p-2.5 text-center text-xs tabular-nums">
-                        <div>
-                          <div className="text-[11px] text-slate-500">Kas RT</div>
-                          <div className="font-semibold text-slate-900">{formatRupiah(t.nominal_kas)}</div>
+                      {isExpanded && (
+                        <div className="rounded-lg bg-slate-50 border border-slate-200/60 p-2 text-[10px] space-y-0.5 tabular-nums text-slate-600">
+                          <div className="flex justify-between"><span>Kas</span><strong>{formatRupiah(t.nominal_kas)}</strong></div>
+                          <div className="flex justify-between"><span>Sampah</span><strong>{formatRupiah(t.nominal_sampah)}</strong></div>
+                          <div className="flex justify-between"><span>Keamanan</span><strong>{formatRupiah(t.nominal_keamanan)}</strong></div>
                         </div>
-                        <div>
-                          <div className="text-[11px] text-slate-500">Sampah</div>
-                          <div className="font-semibold text-slate-900">{formatRupiah(t.nominal_sampah)}</div>
-                        </div>
-                        <div>
-                          <div className="text-[11px] text-slate-500">Keamanan</div>
-                          <div className="font-semibold text-slate-900">{formatRupiah(t.nominal_keamanan)}</div>
-                        </div>
-                      </div>
-                    )}
+                      )}
 
-                    {(t.bukti_bayar_url ||
-                      (t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi') ||
-                      (isBendahara && t.status !== 'Lunas')) && (
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {t.bukti_bayar_url && (
-                          <a
-                            href={t.bukti_bayar_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-blue-700 inline-flex items-center"
-                          >
-                            Lihat Bukti
-                          </a>
-                        )}
-                        {t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi' && (
+                      {t.status !== 'Lunas' && t.status !== 'Menunggu Verifikasi' && (
+                        <button
+                          onClick={() => setPayTarget(t)}
+                          className="w-full h-8 rounded-lg bg-blue-800 text-[11px] font-semibold text-white inline-flex items-center justify-center gap-1"
+                        >
+                          <Upload className="h-3 w-3" /> Bayar
+                        </button>
+                      )}
+                      {isBendahara && t.status !== 'Lunas' && (
+                        <div className="grid grid-cols-2 gap-1">
                           <button
-                            onClick={() => setPayTarget(t)}
-                            className="flex-1 h-9 px-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5"
+                            onClick={() => handleVerifyTagihan(t.id, 'lunas')}
+                            className="h-7 rounded-lg bg-emerald-600 text-[11px] font-semibold text-white"
                           >
-                            <Upload className="h-3.5 w-3.5" /> Bayar / Upload
+                            Lunas
                           </button>
-                        )}
-                        {isBendahara && t.status !== 'Lunas' && (
-                          <>
+                          {t.status === 'Menunggu Verifikasi' && (
                             <button
-                              onClick={() => handleVerifyTagihan(t.id, 'lunas')}
-                              className="h-9 px-3 rounded-xl bg-emerald-600 text-xs font-semibold text-white inline-flex items-center gap-1"
+                              onClick={() => handleVerifyTagihan(t.id, 'tolak')}
+                              className="h-7 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-700"
                             >
-                              <CheckCircle className="h-3.5 w-3.5" /> Lunas
+                              Tolak
                             </button>
-                            {t.status === 'Menunggu Verifikasi' && (
-                              <button
-                                onClick={() => handleVerifyTagihan(t.id, 'tolak')}
-                                className="h-9 px-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 inline-flex items-center gap-1"
-                              >
-                                <XCircle className="h-3.5 w-3.5" /> Tolak
-                              </button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    )}
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -384,43 +363,30 @@ export function KeuanganPage() {
           </>
         ) : (
           <>
-            {/* Mobile Bento Buku Kas */}
-            <div className="md:hidden p-3.5 space-y-2.5">
+            {/* Mobile 2-Column Buku Kas */}
+            <div className="md:hidden grid grid-cols-2 gap-2.5">
               {kasList.map((k) => (
-                <div key={k.id} className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-3.5 space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          k.jenis === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                        }`}
-                      >
-                        {k.jenis} • {k.kategori}
-                      </span>
-                      <div className="font-semibold text-sm text-[#08174A] mt-1">{k.deskripsi}</div>
-                    </div>
+                <div key={k.id} className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs flex flex-col justify-between gap-2 min-w-0">
+                  <div className="space-y-1 min-w-0">
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        k.jenis === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                      }`}
+                    >
+                      {k.jenis}
+                    </span>
+                    <div className="font-semibold text-xs text-slate-900 line-clamp-2 leading-snug">{k.deskripsi}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{k.kategori}</div>
+                  </div>
+                  <div className="pt-1.5 border-t border-slate-100 space-y-0.5">
                     <div
-                      className={`text-sm font-extrabold shrink-0 ${
+                      className={`text-xs sm:text-sm font-bold tabular-nums ${
                         k.jenis === 'Masuk' ? 'text-emerald-700' : 'text-rose-700'
                       }`}
                     >
                       {k.jenis === 'Masuk' ? '+' : '-'} {formatRupiah(k.nominal)}
                     </div>
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1.5 border-t border-slate-200/70">
-                    <span>{k.tanggal}</span>
-                    {k.nota_url ? (
-                      <a
-                        href={k.nota_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[#1931C4]"
-                      >
-                        <Receipt className="h-3.5 w-3.5" /> Lihat Nota
-                      </a>
-                    ) : (
-                      <span>Tanpa nota</span>
-                    )}
+                    <div className="text-[10px] text-slate-500 tabular-nums">{k.tanggal}</div>
                   </div>
                 </div>
               ))}

@@ -133,78 +133,73 @@ export function SuratPage() {
           <div className="py-12 text-center text-xs text-slate-500">Memuat daftar surat...</div>
         ) : (
           <>
-            {/* Mobile Compact Structured Cards */}
-            <div className="md:hidden space-y-2.5">
+            {/* Mobile 2-Column Compact Cards */}
+            <div className="md:hidden grid grid-cols-2 gap-2.5">
               {items.map((s) => (
-                <div key={s.id} className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5">
-                  {/* Card Header */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs text-slate-500 tabular-nums">
-                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
+                <div key={s.id} className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs flex flex-col justify-between gap-2.5 min-w-0">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
                         {s.arah}
                       </span>
-                      <span>{s.tanggal_surat}</span>
+                      <StatusBadge status={s.status} />
                     </div>
-                    <StatusBadge status={s.status} />
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="space-y-1">
-                    <h2 className="text-sm font-semibold text-slate-900 leading-snug">{s.jenis_surat}</h2>
-                    <div className="text-xs text-slate-500 tabular-nums truncate">
-                      Pemohon: {s.nama_pemohon || s.pengirim_asal || '-'} • {s.nomor_surat || 'Belum bernomor'}
+                    <h2 className="text-xs sm:text-sm font-semibold text-slate-900 line-clamp-2 leading-snug">
+                      {s.jenis_surat}
+                    </h2>
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {s.nama_pemohon || s.pengirim_asal || '-'}
                     </div>
-                    <p className="text-xs text-slate-600 line-clamp-1">{s.keperluan}</p>
-                    {s.catatan_penolakan && (
-                      <div className="text-xs text-rose-600 font-medium">Catatan: {s.catatan_penolakan}</div>
-                    )}
+                    <div className="text-[10px] text-slate-500 tabular-nums truncate">
+                      {s.tanggal_surat} • {s.nomor_surat || 'Belum bernomor'}
+                    </div>
                   </div>
 
                   {/* Card Footer Actions */}
                   {((isSekretaris && s.status === 'Menunggu') ||
                     (isKetua && (s.status === 'Diverifikasi' || s.status === 'Menunggu')) ||
                     (s.status === 'Disetujui' && s.arah === 'Keluar')) && (
-                    <div className="pt-2 border-t border-slate-100 space-y-2">
+                    <div className="pt-2 border-t border-slate-100 space-y-1.5">
                       {isSekretaris && s.status === 'Menunggu' && (
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-1">
                           <button
                             onClick={() => handleVerifikasi(s.id, 'verifikasi')}
-                            className="h-9 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
+                            className="h-7 rounded-lg bg-blue-800 text-white text-[11px] font-semibold"
                           >
-                            <Check className="h-3.5 w-3.5" /> Verifikasi
+                            Verifikasi
                           </button>
                           <button
                             onClick={() => handleVerifikasi(s.id, 'tolak')}
-                            className="h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold inline-flex items-center justify-center gap-1"
+                            className="h-7 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold"
                           >
-                            <XCircle className="h-3.5 w-3.5" /> Tolak
+                            Tolak
                           </button>
                         </div>
                       )}
                       {isKetua && (s.status === 'Diverifikasi' || s.status === 'Menunggu') && (
                         <button
                           onClick={() => handleSetujui(s.id, 'setujui')}
-                          className="w-full h-9 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                          className="w-full h-8 rounded-lg bg-blue-800 text-white text-[11px] font-semibold"
                         >
-                          <QrCode className="h-3.5 w-3.5" /> Setujui &amp; TTD QR
+                          TTD QR
                         </button>
                       )}
                       {s.status === 'Disetujui' && s.arah === 'Keluar' && (
-                        <div className={s.qr_token ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1'}>
+                        <div className={s.qr_token ? 'grid grid-cols-2 gap-1' : 'grid grid-cols-1'}>
                           <a
                             href={getAuthFileUrl(`/surat/${s.id}/pdf`)}
                             target="_blank"
                             rel="noreferrer"
-                            className="h-9 rounded-xl bg-slate-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                            className="h-8 rounded-lg bg-slate-900 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1"
                           >
-                            <Download className="h-3.5 w-3.5" /> Unduh PDF
+                            <Download className="h-3 w-3" /> PDF
                           </a>
                           {s.qr_token && (
                             <Link
                               to={`/verifikasi/${s.qr_token}`}
-                              className="h-9 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                              className="h-8 rounded-lg border border-slate-200 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center justify-center gap-1"
                             >
-                              <QrCode className="h-3.5 w-3.5" /> Cek QR
+                              <QrCode className="h-3 w-3" /> QR
                             </Link>
                           )}
                         </div>
@@ -214,7 +209,7 @@ export function SuratPage() {
                 </div>
               ))}
               {items.length === 0 && (
-                <div className="rounded-2xl border border-slate-200/80 bg-white py-10 text-center text-xs text-slate-500">
+                <div className="col-span-2 rounded-2xl border border-slate-200/80 bg-white py-10 text-center text-xs text-slate-500">
                   Belum ada pengajuan surat.
                 </div>
               )}

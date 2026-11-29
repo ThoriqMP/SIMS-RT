@@ -141,7 +141,7 @@ export function GaleriPage() {
             Belum ada dokumentasi kegiatan untuk kategori ini.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
             {items.map((g, idx) => {
               const canDelete = user && (isOfficer || g.created_by === user.id);
               const isFeatured = idx === 0 && filter === 'Semua' && items.length >= 4;
