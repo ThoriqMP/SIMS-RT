@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Camera, MapPin, Trash2, UserCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch, roleLabel } from '../lib/api';
+import { apiFetch, getCachedApi, roleLabel } from '../lib/api';
 import { PublicLayout } from '../components/PublicLayout';
 import { LoadingSection } from '../components/LoadingState';
 
@@ -13,16 +13,20 @@ export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
   const canPost = user && ['WARGA', 'KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role);
   const isOfficer = user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role);
 
-  const [items, setItems] = useState<any[]>([]);
   const [filter, setFilter] = useState('Semua');
-  const [loading, setLoading] = useState(true);
+  const initialPath = filter !== 'Semua' ? `/galeri?kategori=${encodeURIComponent(filter)}` : '/galeri';
+  const cachedGaleri = getCachedApi<{ items?: any[] }>(initialPath);
+
+  const [items, setItems] = useState<any[]>(cachedGaleri?.items || []);
+  const [loading, setLoading] = useState(!cachedGaleri);
   const [lightboxItem, setLightboxItem] = useState<any>(null);
 
   const loadData = async () => {
-    setLoading(true);
+    const qs = filter !== 'Semua' ? `?kategori=${encodeURIComponent(filter)}` : '';
+    const path = `/galeri${qs}`;
+    if (!getCachedApi(path)) setLoading(true);
     try {
-      const qs = filter !== 'Semua' ? `?kategori=${encodeURIComponent(filter)}` : '';
-      const res = await apiFetch(`/galeri${qs}`);
+      const res = await apiFetch(path);
       setItems(res.items || []);
     } finally {
       setLoading(false);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Boxes, Check, HandHelping, Plus, RotateCcw, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch } from '../lib/api';
+import { apiFetch, getCachedApi } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSection } from '../components/LoadingState';
 
@@ -9,10 +9,13 @@ export function InventarisPage() {
   const { user } = useAuth();
   const isOfficer = user && ['SEKRETARIS', 'KETUA_RT'].includes(user.role);
 
+  const cachedInv = getCachedApi<{ items?: any[] }>('/inventaris');
+  const cachedPin = getCachedApi<{ items?: any[] }>('/inventaris/peminjaman/list');
+
   const [tab, setTab] = useState<'katalog' | 'peminjaman'>('katalog');
-  const [inventaris, setInventaris] = useState<any[]>([]);
-  const [peminjaman, setPeminjaman] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [inventaris, setInventaris] = useState<any[]>(cachedInv?.items || []);
+  const [peminjaman, setPeminjaman] = useState<any[]>(cachedPin?.items || []);
+  const [loading, setLoading] = useState(!(cachedInv && cachedPin));
 
   const [showAddAsset, setShowAddAsset] = useState(false);
   const [assetForm, setAssetForm] = useState({
@@ -33,8 +36,8 @@ export function InventarisPage() {
     keperluan: '',
   });
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     try {
       const [invRes, pinRes] = await Promise.all([apiFetch('/inventaris'), apiFetch('/inventaris/peminjaman/list')]);
       setInventaris(invRes.items || []);

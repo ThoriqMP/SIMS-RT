@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Camera, MapPin, Pencil, PhoneCall, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch } from '../lib/api';
+import { apiFetch, getCachedApi } from '../lib/api';
 import { compressImageToTarget } from '../lib/imageCompress';
 import { PublicLayout } from '../components/PublicLayout';
 import { LoadingSection } from '../components/LoadingState';
@@ -10,8 +10,10 @@ export function PengurusPage({ embedded = false }: { embedded?: boolean }) {
   const { user, refreshProfile } = useAuth();
   const isOfficer = user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role);
 
-  const [settings, setSettings] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const cachedPengurus = getCachedApi<{ settings?: any }>('/public/pengurus');
+
+  const [settings, setSettings] = useState<any>(cachedPengurus?.settings ?? null);
+  const [loading, setLoading] = useState(!cachedPengurus?.settings);
   const [uploadingFor, setUploadingFor] = useState<'ketua' | 'sekretaris' | 'bendahara' | null>(null);
 
   const [showEditModal, setShowEditModal] = useState(false);

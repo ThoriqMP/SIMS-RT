@@ -1,15 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Home, Lock, Pencil, UserPlus, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch } from '../lib/api';
+import { apiFetch, getCachedApi } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
 import { SubPageHeader } from '../components/ProfilHeader';
 import { LoadingSection } from '../components/LoadingState';
 
 export function ProfilKeluargaPage() {
   const { user, kk, refreshProfile } = useAuth();
-  const [members, setMembers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedWarga = getCachedApi<{ items?: any[] }>('/kependudukan/warga');
+
+  const [members, setMembers] = useState<any[]>(
+    () => (cachedWarga?.items || []).filter((w) => w.kk_id === user?.kk_id)
+  );
+  const [loading, setLoading] = useState(!cachedWarga);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -42,7 +46,7 @@ export function ProfilKeluargaPage() {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!getCachedApi('/kependudukan/warga')) setLoading(true);
     try {
       const res = await apiFetch<{ items: any[] }>('/kependudukan/warga');
       setMembers((res.items || []).filter((w) => w.kk_id === user.kk_id));

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Camera, MapPin, MessageSquarePlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch } from '../lib/api';
+import { apiFetch, getCachedApi } from '../lib/api';
 import { compressImageToTarget } from '../lib/imageCompress';
 import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSection } from '../components/LoadingState';
@@ -10,9 +10,11 @@ export function PengaduanPage() {
   const { user } = useAuth();
   const isPengurus = user && ['KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role);
 
-  const [items, setItems] = useState<any[]>([]);
+  const cachedPengaduan = getCachedApi<{ items?: any[] }>('/pengaduan');
+
+  const [items, setItems] = useState<any[]>(cachedPengaduan?.items || []);
   const [statusFilter, setStatusFilter] = useState('Semua');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedPengaduan);
   const [showCreate, setShowCreate] = useState(false);
 
   const [kategori, setKategori] = useState('Fasilitas Umum');
@@ -25,8 +27,8 @@ export function PengaduanPage() {
   const [handleStatus, setHandleStatus] = useState('Diproses');
   const [handleTanggapan, setHandleTanggapan] = useState('');
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     try {
       const res = await apiFetch('/pengaduan');
       setItems(res.items || []);

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Download, FilePlus2, QrCode, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch, getAuthFileUrl } from '../lib/api';
+import { apiFetch, getAuthFileUrl, getCachedApi } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSection } from '../components/LoadingState';
 
@@ -21,9 +21,12 @@ export function SuratPage() {
   const isSekretaris = user?.role === 'SEKRETARIS' || user?.role === 'KETUA_RT';
   const isKetua = user?.role === 'KETUA_RT';
 
-  const [items, setItems] = useState<any[]>([]);
-  const [wargaOptions, setWargaOptions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedSurat = getCachedApi<{ items?: any[] }>('/surat');
+  const cachedWarga = getCachedApi<{ items?: any[] }>('/kependudukan/warga');
+
+  const [items, setItems] = useState<any[]>(cachedSurat?.items || []);
+  const [wargaOptions, setWargaOptions] = useState<any[]>(cachedWarga?.items || []);
+  const [loading, setLoading] = useState(!(cachedSurat && cachedWarga));
   const [showModal, setShowModal] = useState(false);
   const [modalMode, setModalMode] = useState<'Keluar' | 'Masuk'>('Keluar');
 
@@ -37,8 +40,8 @@ export function SuratPage() {
     tanggal_surat: new Date().toISOString().slice(0, 10),
   });
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     try {
       const [sRes, wRes] = await Promise.all([apiFetch('/surat'), apiFetch('/kependudukan/warga')]);
       setItems(sRes.items || []);

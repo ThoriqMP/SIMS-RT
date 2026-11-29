@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Search, UserPlus, Users, Repeat } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch } from '../lib/api';
+import { apiFetch, getCachedApi } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSection } from '../components/LoadingState';
 
@@ -10,14 +10,18 @@ export function KependudukanPage() {
   const isOfficer = user && ['SEKRETARIS', 'KETUA_RT'].includes(user.role);
   const canViewMutasi = user && ['SEKRETARIS', 'KETUA_RT', 'BENDAHARA', 'RW'].includes(user.role);
 
+  const cachedWarga = getCachedApi<{ items?: any[] }>('/kependudukan/warga?');
+  const cachedKk = getCachedApi<{ items?: any[] }>('/kependudukan/kk?');
+  const cachedMutasi = getCachedApi<{ items?: any[] }>('/kependudukan/mutasi');
+
   const [tab, setTab] = useState<'warga' | 'kk' | 'mutasi'>('warga');
-  const [wargaList, setWargaList] = useState<any[]>([]);
-  const [kkList, setKkList] = useState<any[]>([]);
-  const [mutasiList, setMutasiList] = useState<any[]>([]);
+  const [wargaList, setWargaList] = useState<any[]>(cachedWarga?.items || []);
+  const [kkList, setKkList] = useState<any[]>(cachedKk?.items || []);
+  const [mutasiList, setMutasiList] = useState<any[]>(cachedMutasi?.items || []);
   const [search, setSearch] = useState('');
   const [filterEkonomi, setFilterEkonomi] = useState('');
   const [filterHunian, setFilterHunian] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!(cachedWarga && cachedKk));
   const [error, setError] = useState('');
 
   // Modal states
@@ -58,17 +62,21 @@ export function KependudukanPage() {
   });
 
   const loadData = async () => {
-    setLoading(true);
+    const qs = new URLSearchParams();
+    if (search) qs.set('search', search);
+    if (filterEkonomi) qs.set('status_ekonomi', filterEkonomi);
+    if (filterHunian) qs.set('status_hunian', filterHunian);
+
+    const wPath = `/kependudukan/warga?${qs.toString()}`;
+    const kPath = `/kependudukan/kk?${qs.toString()}`;
+    if (!getCachedApi(wPath) || !getCachedApi(kPath)) {
+      setLoading(true);
+    }
     setError('');
     try {
-      const qs = new URLSearchParams();
-      if (search) qs.set('search', search);
-      if (filterEkonomi) qs.set('status_ekonomi', filterEkonomi);
-      if (filterHunian) qs.set('status_hunian', filterHunian);
-
       const reqs: Promise<any>[] = [
-        apiFetch(`/kependudukan/warga?${qs.toString()}`),
-        apiFetch(`/kependudukan/kk?${qs.toString()}`),
+        apiFetch(wPath),
+        apiFetch(kPath),
       ];
       if (canViewMutasi) {
         reqs.push(apiFetch('/kependudukan/mutasi'));

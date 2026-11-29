@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, Megaphone, Plus, Trash2, UserCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch, roleLabel } from '../lib/api';
+import { apiFetch, getCachedApi, roleLabel } from '../lib/api';
 import { PublicLayout } from '../components/PublicLayout';
 import { LoadingSection } from '../components/LoadingState';
 
@@ -13,9 +13,12 @@ export function PengumumanPage() {
   const canPost = user && ['WARGA', 'KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role);
   const canPin = user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role);
 
-  const [items, setItems] = useState<any[]>([]);
   const [filter, setFilter] = useState('Semua');
-  const [loading, setLoading] = useState(true);
+  const initialPath = filter !== 'Semua' ? `/public/pengumuman?kategori=${encodeURIComponent(filter)}` : '/public/pengumuman';
+  const cachedPengumuman = getCachedApi<{ items?: any[] }>(initialPath);
+
+  const [items, setItems] = useState<any[]>(cachedPengumuman?.items || []);
+  const [loading, setLoading] = useState(!cachedPengumuman);
   const [activeArticle, setActiveArticle] = useState<any>(null);
   const [showAdd, setShowAdd] = useState(false);
 
@@ -30,10 +33,11 @@ export function PengumumanPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const loadData = async () => {
-    setLoading(true);
+    const qs = filter !== 'Semua' ? `?kategori=${encodeURIComponent(filter)}` : '';
+    const path = `/public/pengumuman${qs}`;
+    if (!getCachedApi(path)) setLoading(true);
     try {
-      const qs = filter !== 'Semua' ? `?kategori=${encodeURIComponent(filter)}` : '';
-      const res = await apiFetch(`/public/pengumuman${qs}`);
+      const res = await apiFetch(path);
       setItems(res.items || []);
     } finally {
       setLoading(false);

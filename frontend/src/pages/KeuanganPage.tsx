@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, CheckCircle, ChevronDown, ChevronUp, Plus, Receipt, Upload, Wallet, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch, formatRupiah } from '../lib/api';
+import { apiFetch, formatRupiah, getCachedApi } from '../lib/api';
 import { compressImageToTarget } from '../lib/imageCompress';
 import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSection } from '../components/LoadingState';
@@ -10,13 +10,17 @@ export function KeuanganPage() {
   const { user } = useAuth();
   const isBendahara = user && ['BENDAHARA', 'KETUA_RT'].includes(user.role);
 
+  const cachedSummary = getCachedApi('/keuangan/summary');
+  const cachedTagihan = getCachedApi<{ items?: any[] }>('/keuangan/tagihan');
+  const cachedKas = getCachedApi<{ items?: any[] }>('/keuangan/kas');
+
   const [tab, setTab] = useState<'tagihan' | 'kas'>('tagihan');
-  const [summary, setSummary] = useState<any>(null);
-  const [tagihan, setTagihan] = useState<any[]>([]);
-  const [kasList, setKasList] = useState<any[]>([]);
+  const [summary, setSummary] = useState<any>(cachedSummary ?? null);
+  const [tagihan, setTagihan] = useState<any[]>(cachedTagihan?.items || []);
+  const [kasList, setKasList] = useState<any[]>(cachedKas?.items || []);
   const [periodeGen, setPeriodeGen] = useState(new Date().toISOString().slice(0, 7));
   const [expandedTagihanId, setExpandedTagihanId] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!(cachedSummary && cachedTagihan && cachedKas));
 
   // Payment upload modal
   const [payTarget, setPayTarget] = useState<any>(null);
@@ -35,8 +39,8 @@ export function KeuanganPage() {
   });
   const [notaFile, setNotaFile] = useState<File | null>(null);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     try {
       const [sRes, tRes, kRes] = await Promise.all([
         apiFetch('/keuangan/summary'),

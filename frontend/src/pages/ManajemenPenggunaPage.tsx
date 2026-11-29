@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Clock, Plus, Search, ShieldAlert, UserCog, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch, roleLabel } from '../lib/api';
+import { apiFetch, getCachedApi, roleLabel } from '../lib/api';
 import { ApprovalStatus, UserRole } from '../types';
 import { LoadingSection } from '../components/LoadingState';
 
@@ -36,13 +36,16 @@ export function ManajemenPenggunaPage() {
   const { user } = useAuth();
   const canManage = user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role);
 
-  const [users, setUsers] = useState<ManagedUser[]>([]);
-  const [wargaOptions, setWargaOptions] = useState<WargaOption[]>([]);
-  const [pendingCount, setPendingCount] = useState(0);
+  const cachedUsers = getCachedApi<{ items: ManagedUser[]; pendingCount: number }>('/auth/users?');
+  const cachedWarga = getCachedApi<{ items: WargaOption[] }>('/kependudukan/warga');
+
+  const [users, setUsers] = useState<ManagedUser[]>(cachedUsers?.items || []);
+  const [wargaOptions, setWargaOptions] = useState<WargaOption[]>(cachedWarga?.items || []);
+  const [pendingCount, setPendingCount] = useState(cachedUsers?.pendingCount || 0);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'INACTIVE'>('ALL');
   const [roleFilter, setRoleFilter] = useState('');
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!(cachedUsers && cachedWarga));
   const [error, setError] = useState('');
 
   const [reviewTarget, setReviewTarget] = useState<ManagedUser | null>(null);
@@ -66,16 +69,19 @@ export function ManajemenPenggunaPage() {
 
   const loadData = async () => {
     if (!canManage) return;
-    setLoading(true);
+    const qs = new URLSearchParams();
+    if (statusFilter !== 'ALL') qs.set('status', statusFilter);
+    if (roleFilter) qs.set('role', roleFilter);
+    if (search.trim()) qs.set('search', search.trim());
+
+    const usersPath = `/auth/users?${qs.toString()}`;
+    if (!getCachedApi(usersPath) || !getCachedApi('/kependudukan/warga')) {
+      setLoading(true);
+    }
     setError('');
     try {
-      const qs = new URLSearchParams();
-      if (statusFilter !== 'ALL') qs.set('status', statusFilter);
-      if (roleFilter) qs.set('role', roleFilter);
-      if (search.trim()) qs.set('search', search.trim());
-
       const [uRes, wRes] = await Promise.all([
-        apiFetch<{ items: ManagedUser[]; pendingCount: number }>(`/auth/users?${qs.toString()}`),
+        apiFetch<{ items: ManagedUser[]; pendingCount: number }>(usersPath),
         apiFetch<{ items: WargaOption[] }>('/kependudukan/warga'),
       ]);
       setUsers(uRes.items || []);
