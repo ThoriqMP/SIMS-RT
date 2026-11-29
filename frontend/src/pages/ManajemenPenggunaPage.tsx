@@ -430,6 +430,22 @@ export function ManajemenPenggunaPage() {
                     >
                       {isRevoked ? 'Dicabut' : isExpired ? 'Kedaluwarsa' : isFull ? 'Penuh' : 'Aktif'}
                     </span>
+                    {isActive && inv.short_code && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const shortUrl = `${window.location.origin}/register-invite?code=${inv.short_code}`;
+                          navigator.clipboard?.writeText(shortUrl);
+                          setGeneratedInviteUrl(shortUrl);
+                          setCopiedInvite(true);
+                          setTimeout(() => setCopiedInvite(false), 2000);
+                        }}
+                        title="Salin Tautan"
+                        className="rounded-lg border border-blue-200 bg-white p-1.5 text-blue-700 hover:bg-blue-50 cursor-pointer"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                     {isActive && (
                       <button
                         type="button"

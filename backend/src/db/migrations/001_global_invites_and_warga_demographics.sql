@@ -2,6 +2,8 @@
 CREATE TABLE registration_invites (
   id INT AUTO_INCREMENT PRIMARY KEY,
   jti VARCHAR(36) NOT NULL UNIQUE,
+  short_code VARCHAR(16) NULL UNIQUE,
+  signed_jwt TEXT NULL,
   label VARCHAR(100) NULL,
   created_by INT NOT NULL,
   max_uses INT NULL, -- NULL = tidak terbatas selama belum expired/revoked

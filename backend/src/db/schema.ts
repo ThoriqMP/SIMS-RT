@@ -246,6 +246,8 @@ export async function initSchema(db: DbClient): Promise<void> {
       CREATE TABLE IF NOT EXISTS registration_invites (
         id SERIAL PRIMARY KEY,
         jti VARCHAR(36) NOT NULL UNIQUE,
+        short_code VARCHAR(16) UNIQUE,
+        signed_jwt TEXT,
         label VARCHAR(100),
         created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         max_uses INTEGER,
@@ -262,6 +264,8 @@ export async function initSchema(db: DbClient): Promise<void> {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS foto_url TEXT DEFAULT '';
       ALTER TABLE warga ALTER COLUMN kk_id DROP NOT NULL;
       ALTER TABLE warga ADD COLUMN IF NOT EXISTS status_nikah TEXT;
+      ALTER TABLE registration_invites ADD COLUMN IF NOT EXISTS short_code VARCHAR(16);
+      ALTER TABLE registration_invites ADD COLUMN IF NOT EXISTS signed_jwt TEXT;
     `);
     return;
   }
@@ -527,6 +531,8 @@ export async function initSchema(db: DbClient): Promise<void> {
     CREATE TABLE IF NOT EXISTS registration_invites (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       jti TEXT NOT NULL UNIQUE,
+      short_code TEXT UNIQUE,
+      signed_jwt TEXT,
       label TEXT,
       created_by INTEGER NOT NULL,
       max_uses INTEGER,
@@ -575,6 +581,16 @@ export async function initSchema(db: DbClient): Promise<void> {
   const wargaColNames = new Set(wargaCols.map((c) => c.name));
   if (!wargaColNames.has('status_nikah')) {
     await db.exec('ALTER TABLE warga ADD COLUMN status_nikah TEXT');
+  }
+
+  const inviteCols = await db.all<{ name: string }>('PRAGMA table_info(registration_invites)');
+  const inviteColNames = new Set(inviteCols.map((c) => c.name));
+  if (!inviteColNames.has('short_code')) {
+    await db.exec('ALTER TABLE registration_invites ADD COLUMN short_code TEXT');
+    await db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_registration_invites_short_code ON registration_invites(short_code)');
+  }
+  if (!inviteColNames.has('signed_jwt')) {
+    await db.exec('ALTER TABLE registration_invites ADD COLUMN signed_jwt TEXT');
   }
   const kkIdCol = wargaCols.find((c) => c.name === 'kk_id');
   if (kkIdCol && kkIdCol.notnull === 1) {

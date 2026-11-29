@@ -139,6 +139,8 @@ router.post(
 interface InviteRecord {
   id: number;
   jti: string;
+  short_code: string | null;
+  signed_jwt: string | null;
   label: string | null;
   created_by: number;
   max_uses: number | null;
@@ -146,6 +148,10 @@ interface InviteRecord {
   expires_at: string;
   revoked_at: string | null;
   created_at: string;
+}
+
+function generateShortCode(): string {
+  return crypto.randomBytes(6).toString('base64url').slice(0, 8);
 }
 
 function getFrontendBaseUrl(req: AuthRequest): string {
@@ -206,14 +212,17 @@ router.post(
     }
 
     const jti = crypto.randomUUID();
+    const shortCode = generateShortCode();
     const expiresAt = new Date(Date.now() + hours * 3600 * 1000).toISOString();
     const token = signInviteToken(jti, hours * 3600);
 
     const db = getDb();
     const insertRes = await db.run(
-      `INSERT INTO registration_invites (jti, label, created_by, max_uses, used_count, expires_at)
-       VALUES (?, ?, ?, ?, 0, ?)`,
+      `INSERT INTO registration_invites (jti, short_code, signed_jwt, label, created_by, max_uses, used_count, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?)`,
       jti,
+      shortCode,
+      token,
       cleanLabel,
       req.user!.id,
       parsedMaxUses,
@@ -224,10 +233,11 @@ router.post(
       'SELECT * FROM registration_invites WHERE id = ?',
       insertRes.lastInsertRowid
     );
-    const url = `${getFrontendBaseUrl(req)}/register-invite?token=${encodeURIComponent(token)}`;
+    const url = `${getFrontendBaseUrl(req)}/register-invite?code=${encodeURIComponent(shortCode)}`;
 
     res.status(201).json({
       invite,
+      short_code: shortCode,
       token,
       url,
     });
@@ -279,35 +289,50 @@ router.get(
   '/invites/verify',
   verifyInviteLimiter,
   asyncHandler(async (req, res) => {
+    const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
     const token = typeof req.query.token === 'string' ? req.query.token.trim() : '';
-    if (!token) {
-      res.status(401).json({ error: 'Token undangan tidak ditemukan.' });
-      return;
-    }
+      if (!code && !token) {
+        res.status(401).json({ error: 'Kode atau token undangan tidak ditemukan.' });
+        return;
+      }
 
-    let decoded;
-    try {
-      decoded = verifyInviteToken(token);
-    } catch {
-      res.status(401).json({ error: 'Token undangan tidak valid atau telah dimanipulasi.' });
-      return;
-    }
+      const db = getDb();
+      let invite: InviteRecord | undefined;
+      let jwtToVerify = token;
 
-    const db = getDb();
-    const invite = await db.get<InviteRecord>('SELECT * FROM registration_invites WHERE jti = ?', decoded.jti);
-    const check = isInviteUsable(invite);
-    if (!check.ok || !invite) {
-      res.status(401).json({ error: check.reason || 'Tautan undangan tidak berlaku.' });
-      return;
-    }
+      if (code) {
+        invite = await db.get<InviteRecord>('SELECT * FROM registration_invites WHERE short_code = ?', code);
+        if (!invite || !invite.signed_jwt) {
+          res.status(401).json({ error: 'Kode undangan tidak ditemukan atau tidak valid.' });
+          return;
+        }
+        jwtToVerify = invite.signed_jwt;
+      }
 
-    res.json({
-      valid: true,
-      expires_at: invite.expires_at,
-      label: invite.label,
-      remaining_uses: invite.max_uses !== null ? Math.max(0, invite.max_uses - invite.used_count) : null,
-    });
-  })
+      let decoded;
+      try {
+        decoded = verifyInviteToken(jwtToVerify);
+      } catch {
+        res.status(401).json({ error: 'Token undangan tidak valid atau telah dimanipulasi.' });
+        return;
+      }
+
+      if (!invite) {
+        invite = await db.get<InviteRecord>('SELECT * FROM registration_invites WHERE jti = ?', decoded.jti);
+      }
+      const check = isInviteUsable(invite);
+      if (!check.ok || !invite) {
+        res.status(401).json({ error: check.reason || 'Tautan undangan tidak berlaku.' });
+        return;
+      }
+
+      res.json({
+        valid: true,
+        expires_at: invite.expires_at,
+        label: invite.label,
+        remaining_uses: invite.max_uses !== null ? Math.max(0, invite.max_uses - invite.used_count) : null,
+      });
+    })
 );
 
 router.post(
@@ -315,6 +340,7 @@ router.post(
   registerInviteLimiter,
   asyncHandler(async (req, res) => {
     const body = req.body as {
+      code?: string;
       token?: string;
       nama_lengkap?: string;
       nik?: string;
@@ -326,157 +352,170 @@ router.post(
       password?: string;
     };
 
+    const code = typeof body.code === 'string' ? body.code.trim() : '';
     const token = typeof body.token === 'string' ? body.token.trim() : '';
-    if (!token) {
-      res.status(401).json({ error: 'Token undangan wajib disertakan.' });
-      return;
-    }
+      if (!code && !token) {
+        res.status(401).json({ error: 'Kode atau token undangan wajib disertakan.' });
+        return;
+      }
 
-    let decoded;
-    try {
-      decoded = verifyInviteToken(token);
-    } catch {
-      res.status(401).json({ error: 'Token undangan tidak valid atau telah kedaluwarsa.' });
-      return;
-    }
-
-    const namaLengkap = sanitizeText(body.nama_lengkap, 120);
-    const cleanNik = typeof body.nik === 'string' ? body.nik.replace(/\D/g, '') : '';
-    const cleanWa = normalizeWa(body.no_wa);
-    const tanggalLahir = sanitizeText(body.tanggal_lahir, 20);
-    const jenisKelamin = typeof body.jenis_kelamin === 'string' ? body.jenis_kelamin.trim().toUpperCase() : '';
-    const pekerjaan = sanitizeText(body.pekerjaan, 100);
-    const statusNikah = typeof body.status_nikah === 'string' ? body.status_nikah.trim().toUpperCase() : '';
-    const password = typeof body.password === 'string' ? body.password : '';
-
-    if (!namaLengkap || namaLengkap.length < 3) {
-      res.status(400).json({ error: 'Nama lengkap minimal 3 karakter.' });
-      return;
-    }
-    if (!/^\d{16}$/.test(cleanNik)) {
-      res.status(400).json({ error: 'NIK harus terdiri dari 16 digit angka.' });
-      return;
-    }
-    if (!/^08\d{8,13}$/.test(cleanWa)) {
-      res.status(400).json({ error: 'Nomor WhatsApp harus diawali 08 dan terdiri dari 10-15 digit.' });
-      return;
-    }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggalLahir) || Number.isNaN(Date.parse(tanggalLahir))) {
-      res.status(400).json({ error: 'Tanggal lahir tidak valid (format YYYY-MM-DD).' });
-      return;
-    }
-    if (new Date(tanggalLahir).getTime() > Date.now()) {
-      res.status(400).json({ error: 'Tanggal lahir tidak boleh di masa depan.' });
-      return;
-    }
-    if (jenisKelamin !== 'L' && jenisKelamin !== 'P') {
-      res.status(400).json({ error: 'Jenis kelamin harus L atau P.' });
-      return;
-    }
-    if (!pekerjaan) {
-      res.status(400).json({ error: 'Pekerjaan wajib diisi.' });
-      return;
-    }
-    if (!VALID_STATUS_NIKAH.has(statusNikah)) {
-      res.status(400).json({ error: 'Status pernikahan tidak valid.' });
-      return;
-    }
-    if (password.length < 6) {
-      res.status(400).json({ error: 'Kata sandi minimal 6 karakter.' });
-      return;
-    }
-
-    const db = getDb();
-    const passwordHash = bcrypt.hashSync(password, 10);
-
-    try {
-      const createdUser = await db.transaction(async (tx) => {
-        const invite = await tx.get<InviteRecord>(
-          'SELECT * FROM registration_invites WHERE jti = ?',
-          decoded.jti
-        );
-        const check = isInviteUsable(invite);
-        if (!check.ok || !invite) {
-          const err: any = new Error(check.reason || 'Tautan undangan tidak berlaku.');
-          err.status = 401;
-          throw err;
+        const db = getDb();
+        let preDecodedJti = '';
+        if (token) {
+          try {
+            preDecodedJti = verifyInviteToken(token).jti;
+          } catch {
+            res.status(401).json({ error: 'Token undangan tidak valid atau telah kedaluwarsa.' });
+            return;
+          }
         }
 
-        const dupWarga = await tx.get<{ id: number }>('SELECT id FROM warga WHERE nik = ?', cleanNik);
-        if (dupWarga) {
-          const err: any = new Error('NIK sudah terdaftar pada data kependudukan warga.');
-          err.status = 409;
-          throw err;
+        const namaLengkap = sanitizeText(body.nama_lengkap, 120);
+        const cleanNik = typeof body.nik === 'string' ? body.nik.replace(/\D/g, '') : '';
+        const cleanWa = normalizeWa(body.no_wa);
+        const tanggalLahir = sanitizeText(body.tanggal_lahir, 20);
+        const jenisKelamin = typeof body.jenis_kelamin === 'string' ? body.jenis_kelamin.trim().toUpperCase() : '';
+        const pekerjaan = sanitizeText(body.pekerjaan, 100);
+        const statusNikah = typeof body.status_nikah === 'string' ? body.status_nikah.trim().toUpperCase() : '';
+        const password = typeof body.password === 'string' ? body.password : '';
+
+        if (!namaLengkap || namaLengkap.length < 3) {
+          res.status(400).json({ error: 'Nama lengkap minimal 3 karakter.' });
+          return;
+        }
+        if (!/^\d{16}$/.test(cleanNik)) {
+          res.status(400).json({ error: 'NIK harus terdiri dari 16 digit angka.' });
+          return;
+        }
+        if (!/^08\d{8,13}$/.test(cleanWa)) {
+          res.status(400).json({ error: 'Nomor WhatsApp harus diawali 08 dan terdiri dari 10-15 digit.' });
+          return;
+        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggalLahir) || Number.isNaN(Date.parse(tanggalLahir))) {
+          res.status(400).json({ error: 'Tanggal lahir tidak valid (format YYYY-MM-DD).' });
+          return;
+        }
+        if (new Date(tanggalLahir).getTime() > Date.now()) {
+          res.status(400).json({ error: 'Tanggal lahir tidak boleh di masa depan.' });
+          return;
+        }
+        if (jenisKelamin !== 'L' && jenisKelamin !== 'P') {
+          res.status(400).json({ error: 'Jenis kelamin harus L atau P.' });
+          return;
+        }
+        if (!pekerjaan) {
+          res.status(400).json({ error: 'Pekerjaan wajib diisi.' });
+          return;
+        }
+        if (!VALID_STATUS_NIKAH.has(statusNikah)) {
+          res.status(400).json({ error: 'Status pernikahan tidak valid.' });
+          return;
+        }
+        if (password.length < 6) {
+          res.status(400).json({ error: 'Kata sandi minimal 6 karakter.' });
+          return;
         }
 
-        const dupUser = await tx.get<{ id: number }>(
-          'SELECT id FROM users WHERE nik = ? OR no_wa = ?',
-          cleanNik,
-          cleanWa
-        );
-        if (dupUser) {
-          const err: any = new Error('NIK atau Nomor WhatsApp sudah terdaftar sebagai akun pengguna.');
-          err.status = 409;
-          throw err;
-        }
+        const passwordHash = bcrypt.hashSync(password, 10);
 
-        const wargaRes = await tx.run(
-          `INSERT INTO warga (kk_id, nik, nama_lengkap, tanggal_lahir, jenis_kelamin, tempat_lahir, pekerjaan, status_nikah, hubungan_keluarga, no_wa)
+        try {
+          const createdUser = await db.transaction(async (tx) => {
+            const invite = code
+              ? await tx.get<InviteRecord>('SELECT * FROM registration_invites WHERE short_code = ?', code)
+              : await tx.get<InviteRecord>('SELECT * FROM registration_invites WHERE jti = ?', preDecodedJti);
+
+            if (invite?.signed_jwt) {
+              try {
+                verifyInviteToken(invite.signed_jwt);
+              } catch {
+                const err: any = new Error('Token undangan tidak valid atau telah kedaluwarsa.');
+                err.status = 401;
+                throw err;
+              }
+            }
+
+            const check = isInviteUsable(invite);
+            if (!check.ok || !invite) {
+              const err: any = new Error(check.reason || 'Tautan undangan tidak berlaku.');
+              err.status = 401;
+              throw err;
+            }
+
+            const dupWarga = await tx.get<{ id: number }>('SELECT id FROM warga WHERE nik = ?', cleanNik);
+            if (dupWarga) {
+              const err: any = new Error('NIK sudah terdaftar pada data kependudukan warga.');
+              err.status = 409;
+              throw err;
+            }
+
+            const dupUser = await tx.get<{ id: number }>(
+              'SELECT id FROM users WHERE nik = ? OR no_wa = ?',
+              cleanNik,
+              cleanWa
+            );
+            if (dupUser) {
+              const err: any = new Error('NIK atau Nomor WhatsApp sudah terdaftar sebagai akun pengguna.');
+              err.status = 409;
+              throw err;
+            }
+
+            const wargaRes = await tx.run(
+              `INSERT INTO warga (kk_id, nik, nama_lengkap, tanggal_lahir, jenis_kelamin, tempat_lahir, pekerjaan, status_nikah, hubungan_keluarga, no_wa)
            VALUES (NULL, ?, ?, ?, ?, '', ?, ?, 'Kepala Keluarga', ?)`,
-          cleanNik,
-          namaLengkap,
-          tanggalLahir,
-          jenisKelamin,
-          pekerjaan,
-          statusNikah,
-          cleanWa
-        );
-        const newWargaId = wargaRes.lastInsertRowid;
+              cleanNik,
+              namaLengkap,
+              tanggalLahir,
+              jenisKelamin,
+              pekerjaan,
+              statusNikah,
+              cleanWa
+            );
+            const newWargaId = wargaRes.lastInsertRowid;
 
-        const userRes = await tx.run(
-          `INSERT INTO users (warga_id, kk_id, nik, no_wa, nama, password_hash, role, is_active, approval_status)
+            const userRes = await tx.run(
+              `INSERT INTO users (warga_id, kk_id, nik, no_wa, nama, password_hash, role, is_active, approval_status)
            VALUES (?, NULL, ?, ?, ?, ?, 'WARGA', 1, 'APPROVED')`,
-          newWargaId,
-          cleanNik,
-          cleanWa,
-          namaLengkap,
-          passwordHash
-        );
+              newWargaId,
+              cleanNik,
+              cleanWa,
+              namaLengkap,
+              passwordHash
+            );
 
-        const updateRes = await tx.run(
-          `UPDATE registration_invites
+            const updateRes = await tx.run(
+              `UPDATE registration_invites
            SET used_count = used_count + 1
            WHERE id = ? AND revoked_at IS NULL AND (max_uses IS NULL OR used_count < max_uses)`,
-          invite.id
-        );
-        if (updateRes.changes === 0) {
-          const err: any = new Error('Kuota atau masa berlaku tautan undangan telah berakhir.');
-          err.status = 401;
+              invite.id
+            );
+            if (updateRes.changes === 0) {
+              const err: any = new Error('Kuota atau masa berlaku tautan undangan telah berakhir.');
+              err.status = 401;
+              throw err;
+            }
+
+            return tx.get<AuthUser>(
+              'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, approval_status FROM users WHERE id = ?',
+              userRes.lastInsertRowid
+            );
+          });
+
+          res.status(201).json({
+            message: 'Pendaftaran berhasil! Akun warga Anda telah aktif dan siap digunakan untuk masuk.',
+            user: createdUser,
+          });
+        } catch (err: any) {
+          if (isUniqueError(err)) {
+            res.status(409).json({ error: 'NIK atau Nomor WhatsApp sudah terdaftar.' });
+            return;
+          }
+          if (err?.status) {
+            res.status(err.status).json({ error: err.message });
+            return;
+          }
           throw err;
         }
-
-        return tx.get<AuthUser>(
-          'SELECT id, warga_id, kk_id, nik, no_wa, nama, role, approval_status FROM users WHERE id = ?',
-          userRes.lastInsertRowid
-        );
-      });
-
-      res.status(201).json({
-        message: 'Pendaftaran berhasil! Akun warga Anda telah aktif dan siap digunakan untuk masuk.',
-        user: createdUser,
-      });
-    } catch (err: any) {
-      if (isUniqueError(err)) {
-        res.status(409).json({ error: 'NIK atau Nomor WhatsApp sudah terdaftar.' });
-        return;
-      }
-      if (err?.status) {
-        res.status(err.status).json({ error: err.message });
-        return;
-      }
-      throw err;
-    }
-  })
+      })
 );
 
 router.get(
@@ -563,10 +602,10 @@ router.post(
       jabatan === 'ketua'
         ? 'ketua_foto_url'
         : jabatan === 'sekretaris'
-        ? 'sekretaris_foto_url'
-        : jabatan === 'bendahara'
-        ? 'bendahara_foto_url'
-        : null;
+          ? 'sekretaris_foto_url'
+          : jabatan === 'bendahara'
+            ? 'bendahara_foto_url'
+            : null;
 
     if (!column) {
       res.status(400).json({ error: 'Jabatan harus salah satu dari: ketua, sekretaris, atau bendahara.' });
