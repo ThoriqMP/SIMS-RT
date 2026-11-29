@@ -10,17 +10,22 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch, formatRupiah, roleLabel } from '../lib/api';
+import { apiFetch, formatRupiah, getCachedApi, roleLabel } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSection } from '../components/LoadingState';
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const [demo, setDemo] = useState<any>(null);
-  const [keu, setKeu] = useState<any>(null);
-  const [suratList, setSuratList] = useState<any[]>([]);
-  const [publikasi, setPublikasi] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedDemo = getCachedApi('/kependudukan/dashboard');
+  const cachedKeu = getCachedApi('/keuangan/summary');
+  const cachedSurat = getCachedApi<{ items?: any[] }>('/surat');
+  const cachedPub = getCachedApi<{ items?: any[] }>('/laporan/publikasi');
+
+  const [demo, setDemo] = useState<any>(cachedDemo ?? null);
+  const [keu, setKeu] = useState<any>(cachedKeu ?? null);
+  const [suratList, setSuratList] = useState<any[]>(cachedSurat?.items || []);
+  const [publikasi, setPublikasi] = useState<any[]>(cachedPub?.items || []);
+  const [loading, setLoading] = useState(!(cachedDemo && cachedKeu && cachedSurat && cachedPub));
 
   useEffect(() => {
     Promise.all([

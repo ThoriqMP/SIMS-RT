@@ -1,14 +1,35 @@
 const TOKEN_KEY = 'simrt_token';
+const apiCache = new Map<string, { data: unknown; updatedAt: number }>();
+
+export function getCachedApi<T = any>(path: string): T | undefined {
+  return apiCache.get(path)?.data as T | undefined;
+}
+
+export function clearApiCache(prefix?: string): void {
+  if (!prefix) {
+    apiCache.clear();
+    return;
+  }
+  for (const key of apiCache.keys()) {
+    if (key.startsWith(prefix)) {
+      apiCache.delete(key);
+    }
+  }
+}
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
 export function setToken(token: string | null): void {
+  const prev = getToken();
   if (token) {
     localStorage.setItem(TOKEN_KEY, token);
   } else {
     localStorage.removeItem(TOKEN_KEY);
+  }
+  if (prev !== token) {
+    apiCache.clear();
   }
 }
 
@@ -39,7 +60,14 @@ export async function apiFetch<T = any>(path: string, options: RequestInit = {})
     throw new Error(msg);
   }
 
-  return res.json() as Promise<T>;
+  const data = (await res.json()) as T;
+  const method = (options.method || 'GET').toUpperCase();
+  if (method === 'GET') {
+    apiCache.set(path, { data, updatedAt: Date.now() });
+  } else {
+    apiCache.clear();
+  }
+  return data;
 }
 
 export function getAuthFileUrl(apiPath: string): string {
