@@ -1,0 +1,69 @@
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { Layout } from './components/Layout';
+import { LandingPage } from './pages/LandingPage';
+import { PengumumanPage } from './pages/PengumumanPage';
+import { PengurusPage } from './pages/PengurusPage';
+import { GaleriPage } from './pages/GaleriPage';
+import { LoginPage } from './pages/LoginPage';
+import { VerifikasiPage } from './pages/VerifikasiPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { KependudukanPage } from './pages/KependudukanPage';
+import { SuratPage } from './pages/SuratPage';
+import { KeuanganPage } from './pages/KeuanganPage';
+import { InventarisPage } from './pages/InventarisPage';
+import { PengaduanPage } from './pages/PengaduanPage';
+import { LaporanPage } from './pages/LaporanPage';
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500 text-sm">
+        Memuat sesi SIM-RT...
+      </div>
+    );
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/pengumuman" element={<PengumumanPage />} />
+          <Route path="/pengurus" element={<PengurusPage />} />
+          <Route path="/galeri" element={<GaleriPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/verifikasi/:token" element={<VerifikasiPage />} />
+
+          <Route
+            element={
+              <ProtectedRoute>
+                <Layout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/dasbor" element={<DashboardPage />} />
+            <Route path="/kependudukan" element={<KependudukanPage />} />
+            <Route path="/surat" element={<SuratPage />} />
+            <Route path="/keuangan" element={<KeuanganPage />} />
+            <Route path="/inventaris" element={<InventarisPage />} />
+            <Route path="/pengaduan" element={<PengaduanPage />} />
+            <Route path="/laporan" element={<LaporanPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
+export default App;

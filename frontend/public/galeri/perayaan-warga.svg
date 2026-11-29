@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#08174A" />
+  <circle cx="320" cy="200" r="165" fill="#1931C4" opacity="0.45" />
+  <circle cx="320" cy="200" r="115" fill="#6C8EFF" opacity="0.25" />
+  <!-- Bunting Flags -->
+  <path d="M0 52 Q320 128 640 52" fill="none" stroke="#A6D4FF" stroke-width="3" />
+  <polygon points="70,64 102,70 82,102" fill="#A6D4FF" />
+  <polygon points="150,78 184,82 164,116" fill="#6C8EFF" />
+  <polygon points="235,88 269,90 251,124" fill="#FFFFFF" />
+  <polygon points="370,90 404,88 388,124" fill="#A6D4FF" />
+  <polygon points="455,82 489,78 474,116" fill="#6C8EFF" />
+  <polygon points="538,70 570,64 558,102" fill="#FFFFFF" />
+  <!-- Stage & Trophy -->
+  <rect x="150" y="268" width="340" height="58" rx="14" fill="#FFFFFF" stroke="#A6D4FF" stroke-width="3.5" />
+  <rect x="186" y="286" width="268" height="22" rx="8" fill="#EFF5FF" />
+  <path d="M286 156 H354 V190 C354 214 338 232 320 232 C302 232 286 214 286 190 Z" fill="#A6D4FF" stroke="#FFFFFF" stroke-width="3" />
+  <rect x="311" y="232" width="18" height="24" fill="#6C8EFF" />
+  <rect x="292" y="254" width="56" height="14" rx="5" fill="#FFFFFF" />
+  <!-- Sparkles -->
+  <path d="M120 175 L126 191 L142 197 L126 203 L120 219 L114 203 L98 197 L114 191 Z" fill="#A6D4FF" />
+  <path d="M518 165 L525 184 L544 191 L525 198 L518 217 L511 198 L492 191 L511 184 Z" fill="#A6D4FF" />
+</svg>

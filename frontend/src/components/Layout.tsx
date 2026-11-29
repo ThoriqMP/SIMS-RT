@@ -1,0 +1,260 @@
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import {
+  AlertTriangle,
+  BarChart3,
+  Boxes,
+  FileText,
+  Home,
+  LogOut,
+  Menu,
+  MessageSquareWarning,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { apiFetch, roleLabel } from '../lib/api';
+import { EmergencyAlert } from '../types';
+import { PanicModal } from './PanicModal';
+import { BrandLogo } from './BrandLogo';
+
+export function Layout() {
+  const { user, settings, logout } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [panicOpen, setPanicOpen] = useState(false);
+  const [alerts, setAlerts] = useState<EmergencyAlert[]>([]);
+
+  const fetchAlerts = async () => {
+    try {
+      const data = await apiFetch<{ alerts: EmergencyAlert[] }>('/pengaduan/darurat-aktif');
+      setAlerts(data.alerts || []);
+    } catch {
+      // ignore transient poll error
+    }
+  };
+
+  useEffect(() => {
+    fetchAlerts();
+    const timer = setInterval(fetchAlerts, 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const navItems = [
+    { to: '/dasbor', label: 'Dasbor', icon: Home },
+    { to: '/kependudukan', label: 'Kependudukan', icon: Users },
+    { to: '/surat', label: 'E-Surat', icon: FileText },
+    { to: '/keuangan', label: 'Kas & Iuran', icon: Wallet },
+    { to: '/inventaris', label: 'Inventaris', icon: Boxes },
+    { to: '/pengaduan', label: 'Pengaduan', icon: MessageSquareWarning },
+    { to: '/laporan', label: 'Laporan Resmi', icon: BarChart3 },
+  ];
+
+  const renderNavLink = (item: { to: string; label: string; icon: React.ComponentType<{ className?: string }> }, onClick?: () => void) => {
+    const Icon = item.icon;
+    return (
+      <NavLink
+        key={item.to}
+        to={item.to}
+        end={item.to === '/dasbor'}
+        onClick={onClick}
+        className={({ isActive }) =>
+          `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${isActive
+            ? 'bg-[#1931C4] text-white shadow-xs'
+            : 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#08174A]'
+          }`
+        }
+      >
+        <Icon className="h-5 w-5 shrink-0" />
+        <span>{item.label}</span>
+      </NavLink>
+    );
+  };
+
+  return (
+    <div className="min-h-screen flex bg-[#F8FAFF] text-[#08174A]">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200">
+        <div className="p-5 border-b border-slate-200 flex items-center gap-3">
+          <BrandLogo size="md" />
+          <div className="min-w-0">
+            <div className="font-extrabold text-[#08174A] tracking-tight">SIM-RT</div>
+            <div className="text-xs text-slate-500 truncate">{settings?.nama_rt || 'Sekretariat RT'}</div>
+          </div>
+        </div>
+
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+          {navItems.map((item) => renderNavLink(item))}
+        </nav>
+
+        <div className="p-4 border-t border-slate-200 space-y-3">
+          <button
+            onClick={() => setPanicOpen(true)}
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-rose-700 transition"
+          >
+            <AlertTriangle className="h-4 w-4" />
+            <span>Tombol Darurat</span>
+          </button>
+
+          <div className="rounded-xl bg-[#F4F7FF] border border-[#A6D4FF] p-3">
+            <div className="text-xs font-bold text-[#1931C4] uppercase tracking-wider">
+              {roleLabel(user?.role || '')}
+            </div>
+            <div className="text-sm font-bold text-[#08174A] truncate mt-0.5">{user?.nama}</div>
+            <div className="text-xs text-slate-500 truncate">{user?.no_wa || user?.nik}</div>
+            <button
+              onClick={logout}
+              className="mt-2.5 w-full flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#08174A] hover:bg-slate-100"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile Drawer */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden flex">
+          <div className="fixed inset-0 bg-slate-900/50" onClick={() => setSidebarOpen(false)} />
+          <div className="relative w-72 max-w-full bg-white h-full flex flex-col z-50 shadow-xl">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <BrandLogo size="sm" />
+                <div>
+                  <div className="font-extrabold text-[#08174A]">SIM-RT</div>
+                  <div className="text-xs text-slate-500">{settings?.nama_rt}</div>
+                </div>
+              </div>
+              <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+              {navItems.map((item) => renderNavLink(item, () => setSidebarOpen(false)))}
+            </nav>
+            <div className="p-4 border-t border-slate-200">
+              <div className="text-xs font-bold text-[#1931C4]">{roleLabel(user?.role || '')}</div>
+              <div className="text-sm font-bold text-slate-900">{user?.nama}</div>
+              <button
+                onClick={logout}
+                className="mt-3 w-full flex items-center justify-center gap-2 rounded-xl border border-slate-300 py-2 text-sm font-semibold text-slate-700"
+              >
+                <LogOut className="h-4 w-4" /> Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+        {/* Top Mobile/Context Header */}
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
+              aria-label="Buka Menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="lg:hidden font-extrabold text-slate-900">SIM-RT</div>
+            <div className="hidden lg:block text-sm text-slate-600">
+              <span className="font-semibold text-slate-900">{settings?.nama_rt || 'RT 003 WAHANA CIKARANG'}</span>
+              <span className="mx-2 text-slate-300">•</span>
+              <span>Kel. {settings?.kelurahan || 'Sukadami'}, {settings?.kota || 'Kabupaten Bekasi'}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <Link
+              to="/galeri"
+              className="hidden sm:inline-flex items-center rounded-xl border border-[#08174A]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#08174A] hover:bg-[#EFF5FF]"
+            >
+              Galeri
+            </Link>
+            <Link
+              to="/pengurus"
+              className="hidden sm:inline-flex items-center rounded-xl border border-[#08174A]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#08174A] hover:bg-[#EFF5FF]"
+            >
+              Pengurus RT
+            </Link>
+            <Link
+              to="/"
+              className="hidden sm:inline-flex items-center rounded-xl border border-[#08174A]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#08174A] hover:bg-[#EFF5FF]"
+            >
+              Portal Publik
+            </Link>
+            <button
+              onClick={() => setPanicOpen(true)}
+              className="lg:hidden inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white shadow-sm"
+            >
+              <AlertTriangle className="h-4 w-4" />
+              <span>Darurat</span>
+            </button>
+            <span className="hidden sm:inline-flex items-center rounded-full bg-[#A6D4FF]/50 border border-[#6C8EFF]/50 px-3 py-1 text-xs font-semibold text-[#08174A]">
+              {user?.nama} ({roleLabel(user?.role || '')})
+            </span>
+          </div>
+        </header>
+
+        {/* Active Emergency Alert Banner */}
+        {alerts.length > 0 && (
+          <div className="bg-rose-600 text-white px-4 lg:px-8 py-3">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-start sm:items-center gap-2.5">
+                <AlertTriangle className="h-5 w-5 shrink-0 animate-bounce mt-0.5 sm:mt-0" />
+                <div className="text-sm">
+                  <span className="font-extrabold">PERINGATAN DARURAT AKTIF ({alerts.length}): </span>
+                  <span>
+                    {alerts[0].judul} di <strong>{alerts[0].lokasi}</strong> — Pelapor: {alerts[0].nama_pelapor}
+                  </span>
+                </div>
+              </div>
+              <Link
+                to="/pengaduan"
+                className="shrink-0 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 text-center"
+              >
+                Tindak Lanjuti Sekarang
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto pb-24 lg:pb-10">
+          <Outlet />
+        </main>
+      </div>
+
+      {/* Mobile Bottom Nav */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5 h-16">
+        {[
+          { to: '/dasbor', label: 'Dasbor', icon: Home },
+          { to: '/surat', label: 'Surat', icon: FileText },
+          { to: '/keuangan', label: 'Kas', icon: Wallet },
+          { to: '/pengaduan', label: 'Aduan', icon: MessageSquareWarning },
+          { to: '/laporan', label: 'Laporan', icon: BarChart3 },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/dasbor'}
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${isActive ? 'text-[#1931C4]' : 'text-slate-500'
+                }`
+              }
+            >
+              <Icon className="h-5 w-5" />
+              <span>{item.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <PanicModal open={panicOpen} onClose={() => setPanicOpen(false)} onSuccess={fetchAlerts} />
+    </div>
+  );
+}

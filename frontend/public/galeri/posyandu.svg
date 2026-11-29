@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#F4F7FF" />
+  <circle cx="130" cy="95" r="95" fill="#A6D4FF" opacity="0.5" />
+  <circle cx="520" cy="310" r="115" fill="#6C8EFF" opacity="0.25" />
+  <!-- Clinic / Posyandu Card -->
+  <rect x="130" y="95" width="380" height="225" rx="24" fill="#FFFFFF" stroke="#08174A" stroke-width="4" />
+  <rect x="130" y="95" width="380" height="58" rx="20" fill="#08174A" />
+  <rect x="130" y="132" width="380" height="22" fill="#08174A" />
+  <!-- Medical Cross -->
+  <circle cx="320" cy="96" r="34" fill="#1931C4" stroke="#FFFFFF" stroke-width="4" />
+  <rect x="313" y="78" width="14" height="36" rx="4" fill="#A6D4FF" />
+  <rect x="302" y="89" width="36" height="14" rx="4" fill="#A6D4FF" />
+  <!-- Pulse Line & Heart -->
+  <polyline points="170,225 225,225 245,190 272,262 296,205 316,225 360,225" fill="none" stroke="#1931C4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Health Check Items -->
+  <rect x="392" y="180" width="88" height="22" rx="11" fill="#A6D4FF" />
+  <rect x="392" y="216" width="72" height="16" rx="8" fill="#6C8EFF" />
+  <rect x="392" y="244" width="88" height="16" rx="8" fill="#E2E8F0" />
+  <rect x="170" y="276" width="170" height="14" rx="7" fill="#A6D4FF" />
+</svg>

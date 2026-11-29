@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#EFF5FF" />
+  <rect x="90" y="75" width="460" height="250" rx="24" fill="#FFFFFF" stroke="#08174A" stroke-width="4" />
+  <!-- Board / Presentation -->
+  <rect x="130" y="110" width="215" height="140" rx="12" fill="#08174A" />
+  <rect x="150" y="132" width="120" height="14" rx="7" fill="#A6D4FF" />
+  <rect x="150" y="160" width="170" height="10" rx="5" fill="#6C8EFF" />
+  <rect x="150" y="180" width="140" height="10" rx="5" fill="#FFFFFF" opacity="0.65" />
+  <rect x="150" y="206" width="60" height="24" rx="8" fill="#1931C4" />
+  <rect x="220" y="206" width="60" height="24" rx="8" fill="#A6D4FF" />
+  <!-- Discussion People -->
+  <circle cx="430" cy="146" r="22" fill="#A6D4FF" stroke="#08174A" stroke-width="3.5" />
+  <rect x="404" y="175" width="52" height="68" rx="18" fill="#1931C4" stroke="#08174A" stroke-width="3.5" />
+  <circle cx="496" cy="154" r="20" fill="#FFFFFF" stroke="#08174A" stroke-width="3.5" />
+  <rect x="472" y="180" width="48" height="63" rx="16" fill="#6C8EFF" stroke="#08174A" stroke-width="3.5" />
+  <!-- Table -->
+  <rect x="130" y="272" width="380" height="22" rx="11" fill="#08174A" />
+</svg>

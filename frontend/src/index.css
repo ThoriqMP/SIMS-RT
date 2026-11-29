@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  --rt-navy: #08174a;
+  --rt-royal: #1931c4;
+  --rt-periwinkle: #6c8eff;
+  --rt-ice: #a6d4ff;
+  --rt-surface: #f4f7ff;
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f8faff;
+    color: #08174a;
+  }
+}
+
+.rt-card-bento {
+  border: 1.5px solid #08174a;
+  box-shadow: 0 4px 0 0 #08174a;
+}
+
+.rt-pill-ice {
+  background-color: #a6d4ff;
+  color: #08174a;
+}

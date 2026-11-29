@@ -1,0 +1,85 @@
+import { Request, Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
+import { AuthUser, UserRole } from '../types';
+import { getDb } from '../db/database';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'simrt-secret-key-2026-dev';
+
+export interface AuthRequest extends Request {
+  user?: AuthUser;
+}
+
+export function signToken(user: AuthUser): string {
+  return jwt.sign(
+    {
+      id: user.id,
+      role: user.role,
+      kk_id: user.kk_id,
+      warga_id: user.warga_id,
+      nama: user.nama,
+    },
+    JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+}
+
+export function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization;
+  const queryToken = typeof req.query.token === 'string' ? req.query.token : undefined;
+  const rawToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : queryToken;
+
+  if (!rawToken) {
+    res.status(401).json({ error: 'Autentikasi diperlukan. Silakan masuk terlebih dahulu.' });
+    return;
+  }
+
+  try {
+    const payload = jwt.verify(rawToken, JWT_SECRET) as { id: number };
+    const db = getDb();
+    const user = db
+      .prepare('SELECT id, warga_id, kk_id, nik, no_wa, nama, role, is_active FROM users WHERE id = ?')
+      .get(payload.id) as (AuthUser & { is_active: number }) | undefined;
+
+    if (!user || !user.is_active) {
+      res.status(401).json({ error: 'Akun tidak ditemukan atau dinonaktifkan.' });
+      return;
+    }
+
+    req.user = {
+      id: user.id,
+      warga_id: user.warga_id,
+      kk_id: user.kk_id,
+      nik: user.nik,
+      no_wa: user.no_wa,
+      nama: user.nama,
+      role: user.role,
+    };
+    next();
+  } catch {
+    res.status(401).json({ error: 'Sesi atau token tidak valid. Silakan login ulang.' });
+  }
+}
+
+export function requireRoles(...roles: UserRole[]) {
+  return (req: AuthRequest, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({ error: 'Autentikasi diperlukan.' });
+      return;
+    }
+    if (!roles.includes(req.user.role)) {
+      res.status(403).json({ error: 'Anda tidak memiliki hak akses untuk tindakan ini.' });
+      return;
+    }
+    next();
+  };
+}
+
+export function isPengurus(role: UserRole): boolean {
+  return ['SEKRETARIS', 'KETUA_RT', 'BENDAHARA'].includes(role);
+}
+
+export function maskNikOrKk(value: string | null | undefined): string {
+  if (!value) return '-';
+  if (value.length <= 6) return '******';
+  return `${value.slice(0, 4)}********${value.slice(-4)}`;
+}
