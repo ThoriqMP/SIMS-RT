@@ -423,12 +423,12 @@ export function LandingPage() {
           {/* Col 1 (5 cols): Arus Kas, Radial Donut Gauge, Comparison Bar & Monthly Spark Chart */}
           <div className="lg:col-span-5 min-w-0 lg:pr-8 flex flex-col justify-between gap-6">
             <div className="space-y-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+                <div className="min-w-0">
                   <div className="text-xs font-bold uppercase tracking-wider text-[#A6D4FF]">
                     Arus Kas &amp; Iuran RT
                   </div>
-                  <div className="text-3xl font-extrabold text-white mt-1.5">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">
                     {loading ? '...' : formatRupiah(stats?.saldoAkhir || 0)}
                   </div>
                   <div className="text-xs text-slate-300 mt-1">Saldo kas aktif saat ini</div>
@@ -468,7 +468,7 @@ export function LandingPage() {
 
               {/* Stacked Ratio Bar: Pemasukan vs Pengeluaran */}
               <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold">
+                <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold">
                   <span className="text-[#A6D4FF]">Masuk: {formatRupiah(stats?.totalMasuk || 0)}</span>
                   <span className="text-[#6C8EFF]">Keluar: {formatRupiah(stats?.totalKeluar || 0)}</span>
                 </div>

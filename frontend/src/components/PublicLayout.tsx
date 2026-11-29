@@ -89,7 +89,7 @@ export function PublicLayout({ children, settings: propSettings }: Props) {
         </div>
       </header>
 
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 w-full min-w-0">{children}</div>
 
       {/* Shared Portal Publik Footer */}
       <footer id="kontak" className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 pb-24 lg:pb-0">
@@ -173,7 +173,7 @@ export function PublicLayout({ children, settings: propSettings }: Props) {
       {/* Floating Glass Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi Portal Mobile"
-        className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[360px] rounded-full bg-white/70 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 shadow-[0_12px_32px_-4px_rgba(8,23,74,0.22)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
+        className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[360px] rounded-full bg-white/85 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 shadow-[0_12px_32px_-4px_rgba(8,23,74,0.22)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
       >
         <NavLink to="/" end className={({ isActive }) => floatingItemCls(isActive)}>
           <Home className="h-4 w-4" />
