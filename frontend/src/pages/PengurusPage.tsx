@@ -1,17 +1,27 @@
 import { useEffect, useState } from 'react';
-import { Camera, MapPin, PhoneCall, Users } from 'lucide-react';
+import { Camera, MapPin, Pencil, PhoneCall, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { compressImageToTarget } from '../lib/imageCompress';
 import { PublicLayout } from '../components/PublicLayout';
 
-export function PengurusPage() {
+export function PengurusPage({ embedded = false }: { embedded?: boolean }) {
   const { user, refreshProfile } = useAuth();
   const isOfficer = user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role);
 
   const [settings, setSettings] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [uploadingFor, setUploadingFor] = useState<'ketua' | 'sekretaris' | 'bendahara' | null>(null);
+
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editForm, setEditForm] = useState({
+    ketua_nama: '',
+    sekretaris_nama: '',
+    bendahara_nama: '',
+    periode_jabatan: '',
+    alamat_sekretariat: '',
+  });
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const loadData = async () => {
     try {
@@ -47,20 +57,64 @@ export function PengurusPage() {
     }
   };
 
-  return (
-    <PublicLayout settings={settings}>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14 space-y-6 sm:space-y-10">
-        {/* Heading matching editorial pattern */}
-        <div className="flex flex-col md:flex-row md:items-center gap-3 sm:gap-5">
-          <h1 className="inline-flex items-center gap-2 rounded-lg bg-[#A6D4FF] px-3 py-1 sm:px-3.5 sm:py-1.5 text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#08174A] w-fit">
-            <Users className="h-5 w-5 sm:h-6 sm:w-6" /> Struktur Pengurus
-          </h1>
-          <p className="text-sm text-slate-600 max-w-2xl">
+  const openEditModal = () => {
+    setEditForm({
+      ketua_nama: settings?.ketua_nama || '',
+      sekretaris_nama: settings?.sekretaris_nama || '',
+      bendahara_nama: settings?.bendahara_nama || '',
+      periode_jabatan: settings?.periode_jabatan || '',
+      alamat_sekretariat: settings?.alamat_sekretariat || '',
+    });
+    setShowEditModal(true);
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingEdit(true);
+    try {
+      const res = await apiFetch('/auth/settings', {
+        method: 'PUT',
+        body: JSON.stringify(editForm),
+      });
+      setSettings(res.settings);
+      await refreshProfile();
+      setShowEditModal(false);
+    } catch (err: any) {
+      alert(err.message || 'Gagal memperbarui data pengurus.');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const content = (
+    <div className={embedded ? 'space-y-4' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14 space-y-6 sm:space-y-10'}>
+      {/* Heading */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className={embedded ? 'space-y-0.5' : 'flex flex-col md:flex-row md:items-center gap-3 sm:gap-5'}>
+          {embedded ? (
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Struktur Pengurus RT</h1>
+          ) : (
+            <h1 className="inline-flex items-center gap-2 rounded-lg bg-[#A6D4FF] px-3 py-1 sm:px-3.5 sm:py-1.5 text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#08174A] w-fit">
+              <Users className="h-5 w-5 sm:h-6 sm:w-6" /> Struktur Pengurus
+            </h1>
+          )}
+          <p className={embedded ? 'text-xs text-slate-600 leading-relaxed' : 'text-sm text-slate-600 max-w-2xl'}>
             Susunan pengurus {settings?.nama_rt || 'RT 003 WAHANA CIKARANG'} masa bakti{' '}
             <strong>{settings?.periode_jabatan || '2024–2027'}</strong> — Kel. {settings?.kelurahan || 'Sukadami'}, Kec.{' '}
             {settings?.kecamatan || 'Cikarang Selatan'}, {settings?.kota || 'Kabupaten Bekasi'}.
           </p>
         </div>
+
+        {isOfficer && (
+          <button
+            type="button"
+            onClick={openEditModal}
+            className="h-10 px-4 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition w-full sm:w-fit"
+          >
+            <Pencil className="h-3.5 w-3.5" /> Ubah Data Pengurus
+          </button>
+        )}
+      </div>
 
         {loading ? (
           <div className="py-16 text-center text-sm text-slate-500">Memuat struktur pengurus RT...</div>
@@ -197,7 +251,89 @@ export function PengurusPage() {
             </p>
           </div>
         </div>
-      </main>
-    </PublicLayout>
+
+      {showEditModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#08174A]/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setShowEditModal(false)}
+        >
+          <form
+            onSubmit={handleSaveEdit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">Ubah Data Pengurus RT</h3>
+              <button
+                type="button"
+                onClick={() => setShowEditModal(false)}
+                className="p-1.5 rounded-full bg-slate-100 text-slate-500"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Nama Ketua RT</label>
+              <input
+                type="text"
+                required
+                value={editForm.ketua_nama}
+                onChange={(e) => setEditForm({ ...editForm, ketua_nama: e.target.value })}
+                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Nama Sekretaris RT</label>
+              <input
+                type="text"
+                required
+                value={editForm.sekretaris_nama}
+                onChange={(e) => setEditForm({ ...editForm, sekretaris_nama: e.target.value })}
+                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Nama Bendahara RT</label>
+              <input
+                type="text"
+                required
+                value={editForm.bendahara_nama}
+                onChange={(e) => setEditForm({ ...editForm, bendahara_nama: e.target.value })}
+                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Periode Jabatan</label>
+              <input
+                type="text"
+                required
+                value={editForm.periode_jabatan}
+                onChange={(e) => setEditForm({ ...editForm, periode_jabatan: e.target.value })}
+                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Alamat Sekretariat</label>
+              <input
+                type="text"
+                required
+                value={editForm.alamat_sekretariat}
+                onChange={(e) => setEditForm({ ...editForm, alamat_sekretariat: e.target.value })}
+                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={savingEdit}
+              className="w-full h-11 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-sm font-semibold transition disabled:opacity-50"
+            >
+              {savingEdit ? 'Menyimpan...' : 'Simpan Data Pengurus'}
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
   );
+
+  return embedded ? content : <PublicLayout settings={settings}>{content}</PublicLayout>;
 }

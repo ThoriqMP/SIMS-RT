@@ -8,7 +8,7 @@ import { PublicLayout } from '../components/PublicLayout';
 
 const KATEGORI_LIST = ['Semua', 'Kerja Bakti', 'Kesehatan & Sosial', 'Perayaan Warga', 'Musyawarah'];
 
-export function GaleriPage() {
+export function GaleriPage({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
   const canPost = user && ['WARGA', 'KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role);
   const isOfficer = user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role);
@@ -85,37 +85,46 @@ export function GaleriPage() {
     loadData();
   };
 
-  return (
-    <PublicLayout>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14 space-y-6 sm:space-y-8">
-        {/* Editorial Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
-          <div className="flex flex-col md:flex-row md:items-center gap-3 sm:gap-5">
+  const content = (
+    <div className={embedded ? 'space-y-4' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14 space-y-6 sm:space-y-8'}>
+      {/* Editorial Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-5">
+        <div className={embedded ? 'space-y-0.5' : 'flex flex-col md:flex-row md:items-center gap-3 sm:gap-5'}>
+          {embedded ? (
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              Galeri &amp; Artikel Kegiatan
+            </h1>
+          ) : (
             <h1 className="inline-block rounded-lg bg-[#A6D4FF] px-3 py-1 sm:px-3.5 sm:py-1.5 text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#08174A] w-fit">
               Galeri &amp; Artikel Kegiatan
             </h1>
-            <p className="text-sm text-slate-600 max-w-xl">
-              Dokumentasi kegiatan warga RT 003 Wahana Cikarang yang dapat dibaca publik, dan hanya dapat diwartakan
-              oleh akun terdaftar warga RT 003.
-            </p>
-          </div>
-
-          {canPost ? (
-            <button
-              onClick={() => setShowAdd(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#08174A] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1931C4] transition w-fit"
-            >
-              <Camera className="h-4 w-4" /> + Wartakan Kegiatan
-            </button>
-          ) : !user ? (
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#08174A] px-4 py-2 text-xs font-bold text-[#08174A] hover:bg-[#F4F7FF] w-fit"
-            >
-              Masuk Akun RT 003 untuk Mewartakan
-            </Link>
-          ) : null}
+          )}
+          <p className={embedded ? 'text-xs text-slate-600 leading-relaxed' : 'text-sm text-slate-600 max-w-xl'}>
+            Dokumentasi kegiatan warga RT 003 Wahana Cikarang yang dapat dibaca publik, dan hanya dapat diwartakan
+            oleh akun terdaftar warga RT 003.
+          </p>
         </div>
+
+        {canPost ? (
+          <button
+            onClick={() => setShowAdd(true)}
+            className={
+              embedded
+                ? 'h-10 px-4 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition w-full sm:w-fit'
+                : 'inline-flex items-center gap-2 rounded-xl bg-[#08174A] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1931C4] transition w-fit'
+            }
+          >
+            <Camera className="h-4 w-4" /> + Wartakan Kegiatan
+          </button>
+        ) : !user ? (
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#08174A] px-4 py-2 text-xs font-bold text-[#08174A] hover:bg-[#F4F7FF] w-fit"
+          >
+            Masuk Akun RT 003 untuk Mewartakan
+          </Link>
+        ) : null}
+      </div>
 
         {/* Category Filter */}
         <div className="flex flex-wrap gap-2">
@@ -204,7 +213,6 @@ export function GaleriPage() {
             })}
           </div>
         )}
-      </main>
 
       {/* Lightbox / Article Reader */}
       {lightboxItem && (
@@ -338,6 +346,8 @@ export function GaleriPage() {
           </form>
         </div>
       )}
-    </PublicLayout>
+    </div>
   );
+
+  return embedded ? content : <PublicLayout>{content}</PublicLayout>;
 }

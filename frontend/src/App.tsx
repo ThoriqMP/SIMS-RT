@@ -56,6 +56,8 @@ export function App() {
             }
           >
             <Route path="/dasbor" element={<DashboardPage />} />
+            <Route path="/dasbor/galeri" element={<GaleriPage embedded />} />
+            <Route path="/dasbor/pengurus" element={<PengurusPage embedded />} />
             <Route path="/kependudukan" element={<KependudukanPage />} />
             <Route path="/pengguna" element={<ManajemenPenggunaPage />} />
             <Route path="/surat" element={<SuratPage />} />

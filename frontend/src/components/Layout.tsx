@@ -4,11 +4,13 @@ import {
   AlertTriangle,
   BarChart3,
   Boxes,
+  Camera,
   FileText,
   Home,
   LogOut,
   Menu,
   MessageSquareWarning,
+  ShieldCheck,
   UserCircle,
   UserCog,
   Users,
@@ -68,6 +70,8 @@ export function Layout() {
     { to: '/keuangan', label: 'Kas & Iuran', icon: Wallet },
     { to: '/inventaris', label: 'Inventaris', icon: Boxes },
     { to: '/pengaduan', label: 'Pengaduan', icon: MessageSquareWarning },
+    { to: '/dasbor/galeri', label: 'Galeri Warga', icon: Camera },
+    { to: '/dasbor/pengurus', label: 'Pengurus RT', icon: ShieldCheck },
     { to: '/laporan', label: 'Laporan Resmi', icon: BarChart3 },
     { to: '/profil', label: 'Ubah Data Diri', icon: UserCircle },
   ];
@@ -183,18 +187,6 @@ export function Layout() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              to="/galeri"
-              className="hidden sm:inline-flex items-center rounded-xl border border-[#08174A]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#08174A] hover:bg-[#EFF5FF]"
-            >
-              Galeri
-            </Link>
-            <Link
-              to="/pengurus"
-              className="hidden sm:inline-flex items-center rounded-xl border border-[#08174A]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#08174A] hover:bg-[#EFF5FF]"
-            >
-              Pengurus RT
-            </Link>
             <Link
               to="/"
               className="hidden sm:inline-flex items-center rounded-xl border border-[#08174A]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#08174A] hover:bg-[#EFF5FF]"
@@ -316,6 +308,8 @@ export function Layout() {
                   ? [{ to: '/pengguna', label: 'Pengguna', icon: UserCog, badge: pendingUsers }]
                   : []),
                 { to: '/inventaris', label: 'Inventaris', icon: Boxes },
+                { to: '/dasbor/galeri', label: 'Galeri Warga', icon: Camera },
+                { to: '/dasbor/pengurus', label: 'Pengurus RT', icon: ShieldCheck },
                 { to: '/laporan', label: 'Laporan', icon: BarChart3 },
                 { to: '/profil', label: 'Data Diri', icon: UserCircle },
               ].map((item) => {
@@ -348,32 +342,13 @@ export function Layout() {
             </div>
 
             <div className="pt-2 border-t border-slate-200/70">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                Portal Publik
-              </div>
-              <div className="grid grid-cols-3 gap-1.5 text-center">
-                <Link
-                  to="/galeri"
-                  onClick={() => setMoreMenuOpen(false)}
-                  className="rounded-xl bg-slate-100/80 py-2 px-1 text-[11px] font-semibold text-[#08174A]"
-                >
-                  Galeri
-                </Link>
-                <Link
-                  to="/pengurus"
-                  onClick={() => setMoreMenuOpen(false)}
-                  className="rounded-xl bg-slate-100/80 py-2 px-1 text-[11px] font-semibold text-[#08174A]"
-                >
-                  Pengurus
-                </Link>
-                <Link
-                  to="/"
-                  onClick={() => setMoreMenuOpen(false)}
-                  className="rounded-xl bg-slate-100/80 py-2 px-1 text-[11px] font-semibold text-[#08174A]"
-                >
-                  Beranda
-                </Link>
-              </div>
+              <Link
+                to="/"
+                onClick={() => setMoreMenuOpen(false)}
+                className="block text-center rounded-xl bg-slate-100/80 py-2 px-2 text-[11px] font-semibold text-[#08174A]"
+              >
+                Buka Portal Publik
+              </Link>
             </div>
 
             <button
@@ -429,7 +404,7 @@ export function Layout() {
           onClick={() => setMoreMenuOpen((v) => !v)}
           className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 px-1 text-[10px] font-bold leading-tight transition ${
             moreMenuOpen ||
-            ['/kependudukan', '/pengguna', '/inventaris', '/laporan', '/profil'].includes(location.pathname)
+            ['/kependudukan', '/pengguna', '/inventaris', '/dasbor/galeri', '/dasbor/pengurus', '/laporan', '/profil'].includes(location.pathname)
               ? 'bg-[#08174A] text-white shadow-sm'
               : 'text-[#08174A]/75 hover:bg-[#08174A]/5 hover:text-[#08174A]'
           }`}
