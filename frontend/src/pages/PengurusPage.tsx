@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Camera, MapPin, PhoneCall, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
+import { compressImageToTarget } from '../lib/imageCompress';
 import { PublicLayout } from '../components/PublicLayout';
 
 export function PengurusPage() {
@@ -29,9 +30,10 @@ export function PengurusPage() {
     if (!file) return;
     setUploadingFor(jabatan);
     try {
+      const compressed = await compressImageToTarget(file, { maxBytes: 100 * 1024, maxDimension: 720 });
       const form = new FormData();
       form.append('jabatan', jabatan);
-      form.append('foto', file);
+      form.append('foto', compressed);
       const res = await apiFetch('/auth/settings/pengurus-foto', {
         method: 'POST',
         body: form,

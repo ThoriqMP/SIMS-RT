@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Calendar, Camera, MapPin, Trash2, UserCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, roleLabel } from '../lib/api';
+import { compressImageToTarget } from '../lib/imageCompress';
 import { PublicLayout } from '../components/PublicLayout';
 
 const KATEGORI_LIST = ['Semua', 'Kerja Bakti', 'Kesehatan & Sosial', 'Perayaan Warga', 'Musyawarah'];
@@ -51,13 +52,14 @@ export function GaleriPage() {
     }
     setSubmitting(true);
     try {
+      const compressed = await compressImageToTarget(fotoFile, { maxBytes: 100 * 1024, maxDimension: 1280 });
       const form = new FormData();
       form.append('judul', formState.judul);
       form.append('kategori', formState.kategori);
       form.append('deskripsi', formState.deskripsi);
       form.append('tanggal_kegiatan', formState.tanggal_kegiatan);
       form.append('lokasi', formState.lokasi);
-      form.append('foto', fotoFile);
+      form.append('foto', compressed);
 
       await apiFetch('/galeri', { method: 'POST', body: form });
       setShowAdd(false);

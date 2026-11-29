@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, roleLabel } from '../lib/api';
+import { compressImageToTarget, formatFileSize } from '../lib/imageCompress';
 
 function getInitials(name: string | undefined): string {
   if (!name) return 'RT';
@@ -52,6 +53,7 @@ export function ProfilPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingFotoFile, setPendingFotoFile] = useState<File | null>(null);
   const [previewFotoUrl, setPreviewFotoUrl] = useState<string>('');
+  const [fotoSizeInfo, setFotoSizeInfo] = useState<string>('');
   const [uploadingFoto, setUploadingFoto] = useState(false);
 
   const isOfficer = Boolean(user && ['KETUA_RT', 'SEKRETARIS', 'BENDAHARA'].includes(user.role));
@@ -62,21 +64,35 @@ export function ProfilPage() {
     };
   }, [previewFotoUrl]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (previewFotoUrl) URL.revokeObjectURL(previewFotoUrl);
-    setPendingFotoFile(file);
-    setPreviewFotoUrl(URL.createObjectURL(file));
     setError('');
     setSuccess('');
+    try {
+      const compressed = await compressImageToTarget(file, {
+        maxBytes: 100 * 1024,
+        maxDimension: 720,
+      });
+      if (previewFotoUrl) URL.revokeObjectURL(previewFotoUrl);
+      setPendingFotoFile(compressed);
+      setPreviewFotoUrl(URL.createObjectURL(compressed));
+      setFotoSizeInfo(
+        file.size > compressed.size
+          ? `Dikompresi otomatis: ${formatFileSize(file.size)} → ${formatFileSize(compressed.size)}`
+          : `Ukuran file: ${formatFileSize(compressed.size)}`
+      );
+    } catch {
+      setError('Gagal memproses gambar. Pastikan file berupa foto yang valid.');
+    }
   };
 
   const closeFotoPreview = () => {
     if (previewFotoUrl) URL.revokeObjectURL(previewFotoUrl);
     setPendingFotoFile(null);
     setPreviewFotoUrl('');
+    setFotoSizeInfo('');
   };
 
   const handleUploadFoto = async () => {
@@ -767,7 +783,7 @@ export function ProfilPage() {
               <div>
                 <h3 className="text-sm sm:text-base font-extrabold">Pratinjau Foto Profil di Website</h3>
                 <p className="text-[11px] text-[#A6D4FF]">
-                  Lihat tampilan foto Anda sebelum disimpan ke sistem
+                  {fotoSizeInfo || 'Lihat tampilan foto Anda sebelum disimpan ke sistem'}
                 </p>
               </div>
               <button

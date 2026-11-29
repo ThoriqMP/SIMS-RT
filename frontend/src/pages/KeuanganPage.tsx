@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle, Plus, Receipt, Upload, Wallet, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, formatRupiah } from '../lib/api';
+import { compressImageToTarget } from '../lib/imageCompress';
 import { StatusBadge } from '../components/StatusBadge';
 
 export function KeuanganPage() {
@@ -67,7 +68,10 @@ export function KeuanganPage() {
     const form = new FormData();
     form.append('metode_bayar', payMetode);
     form.append('catatan_warga', payCatatan);
-    if (payFile) form.append('bukti', payFile);
+    if (payFile) {
+      const processed = await compressImageToTarget(payFile, { maxBytes: 100 * 1024, maxDimension: 1280 });
+      form.append('bukti', processed);
+    }
 
     await apiFetch(`/keuangan/tagihan/${payTarget.id}/bayar`, {
       method: 'POST',
@@ -95,7 +99,10 @@ export function KeuanganPage() {
     form.append('kategori', kasForm.kategori);
     form.append('deskripsi', kasForm.deskripsi);
     form.append('nominal', kasForm.nominal);
-    if (notaFile) form.append('nota', notaFile);
+    if (notaFile) {
+      const processed = await compressImageToTarget(notaFile, { maxBytes: 100 * 1024, maxDimension: 1280 });
+      form.append('nota', processed);
+    }
 
     await apiFetch('/keuangan/kas', {
       method: 'POST',

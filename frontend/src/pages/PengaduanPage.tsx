@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Camera, MapPin, MessageSquarePlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
+import { compressImageToTarget } from '../lib/imageCompress';
 import { StatusBadge } from '../components/StatusBadge';
 import { PanicModal } from '../components/PanicModal';
 
@@ -46,7 +47,10 @@ export function PengaduanPage() {
     form.append('lokasi', lokasi);
     form.append('deskripsi', deskripsi);
     form.append('is_darurat', '0');
-    if (foto) form.append('foto', foto);
+    if (foto) {
+      const compressed = await compressImageToTarget(foto, { maxBytes: 100 * 1024, maxDimension: 1280 });
+      form.append('foto', compressed);
+    }
 
     await apiFetch('/pengaduan', { method: 'POST', body: form });
     setShowCreate(false);
