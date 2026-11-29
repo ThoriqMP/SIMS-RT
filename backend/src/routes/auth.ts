@@ -439,6 +439,161 @@ router.post(
   })
 );
 
+// Self-service Kelola Data KK & Anggota Keluarga milik sendiri
+router.put(
+  '/keluarga',
+  requireAuth,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const kkId = req.user!.kk_id;
+    if (!kkId) {
+      res.status(400).json({ error: 'Akun Anda belum tertaut ke data Kartu Keluarga.' });
+      return;
+    }
+
+    const { kepala_keluarga, alamat, status_hunian } = req.body as {
+      kepala_keluarga?: string;
+      alamat?: string;
+      status_hunian?: string;
+    };
+    const validHunian = ['Tetap', 'Kontrak', 'Kost'].includes(String(status_hunian)) ? status_hunian : null;
+
+    const db = getDb();
+    await db.run(
+      `UPDATE kartu_keluarga SET
+         kepala_keluarga = COALESCE(?, kepala_keluarga),
+         alamat = COALESCE(?, alamat),
+         status_hunian = COALESCE(?, status_hunian),
+         updated_at = ?
+       WHERE id = ?`,
+      kepala_keluarga?.trim() || null,
+      alamat?.trim() || null,
+      validHunian,
+      nowDateTimeStr(),
+      kkId
+    );
+
+    const kk = await db.get('SELECT * FROM kartu_keluarga WHERE id = ?', kkId);
+    res.json({ kk, message: 'Data Kartu Keluarga berhasil diperbarui.' });
+  })
+);
+
+router.post(
+  '/keluarga/anggota',
+  requireAuth,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const kkId = req.user!.kk_id;
+    if (!kkId) {
+      res.status(400).json({ error: 'Akun Anda belum tertaut ke data Kartu Keluarga.' });
+      return;
+    }
+
+    const {
+      nik,
+      nama_lengkap,
+      jenis_kelamin,
+      tempat_lahir,
+      tanggal_lahir,
+      agama,
+      pekerjaan,
+      hubungan_keluarga,
+      no_wa,
+    } = req.body as Record<string, string | undefined>;
+
+    if (!nik?.trim() || !nama_lengkap?.trim() || !tempat_lahir?.trim() || !tanggal_lahir?.trim()) {
+      res.status(400).json({ error: 'NIK, Nama Lengkap, Tempat Lahir, dan Tanggal Lahir wajib diisi.' });
+      return;
+    }
+
+    const db = getDb();
+    try {
+      const result = await db.run(
+        `INSERT INTO warga (kk_id, nik, nama_lengkap, jenis_kelamin, tempat_lahir, tanggal_lahir, agama, pekerjaan, hubungan_keluarga, no_wa)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        kkId,
+        nik.trim(),
+        nama_lengkap.trim(),
+        jenis_kelamin === 'P' ? 'P' : 'L',
+        tempat_lahir.trim(),
+        tanggal_lahir.trim(),
+        agama?.trim() || 'Islam',
+        pekerjaan?.trim() || 'Belum Bekerja',
+        hubungan_keluarga?.trim() || 'Anggota Keluarga',
+        no_wa?.trim() || ''
+      );
+      const item = await db.get('SELECT * FROM warga WHERE id = ?', result.lastInsertRowid);
+      res.status(201).json({ item, message: 'Anggota keluarga berhasil ditambahkan.' });
+    } catch (err: any) {
+      if (isUniqueError(err)) {
+        res.status(409).json({ error: 'NIK sudah terdaftar di sistem.' });
+        return;
+      }
+      throw err;
+    }
+  })
+);
+
+router.put(
+  '/keluarga/anggota/:id',
+  requireAuth,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const kkId = req.user!.kk_id;
+    if (!kkId) {
+      res.status(400).json({ error: 'Akun Anda belum tertaut ke data Kartu Keluarga.' });
+      return;
+    }
+
+    const anggotaId = Number(req.params.id);
+    const db = getDb();
+    const existing = await db.get<{ id: number; kk_id: number }>('SELECT id, kk_id FROM warga WHERE id = ?', anggotaId);
+    if (!existing || existing.kk_id !== kkId) {
+      res.status(404).json({ error: 'Anggota keluarga tidak ditemukan pada KK Anda.' });
+      return;
+    }
+
+    const {
+      nama_lengkap,
+      jenis_kelamin,
+      tempat_lahir,
+      tanggal_lahir,
+      agama,
+      pekerjaan,
+      hubungan_keluarga,
+      no_wa,
+    } = req.body as Record<string, string | undefined>;
+
+    await db.run(
+      `UPDATE warga SET
+         nama_lengkap = COALESCE(?, nama_lengkap),
+         jenis_kelamin = COALESCE(?, jenis_kelamin),
+         tempat_lahir = COALESCE(?, tempat_lahir),
+         tanggal_lahir = COALESCE(?, tanggal_lahir),
+         agama = COALESCE(?, agama),
+         pekerjaan = COALESCE(?, pekerjaan),
+         hubungan_keluarga = COALESCE(?, hubungan_keluarga),
+         no_wa = COALESCE(?, no_wa),
+         updated_at = ?
+       WHERE id = ?`,
+      nama_lengkap?.trim() || null,
+      jenis_kelamin === 'L' || jenis_kelamin === 'P' ? jenis_kelamin : null,
+      tempat_lahir?.trim() || null,
+      tanggal_lahir?.trim() || null,
+      agama?.trim() || null,
+      pekerjaan?.trim() || null,
+      hubungan_keluarga?.trim() || null,
+      no_wa !== undefined ? no_wa.trim() : null,
+      nowDateTimeStr(),
+      anggotaId
+    );
+
+    if (req.user!.warga_id === anggotaId && nama_lengkap?.trim()) {
+      await db.run('UPDATE users SET nama = ? WHERE id = ?', nama_lengkap.trim(), req.user!.id);
+    }
+
+    const item = await db.get('SELECT * FROM warga WHERE id = ?', anggotaId);
+    res.json({ item, message: 'Data anggota keluarga berhasil diperbarui.' });
+  })
+);
+
 // Manajemen Pengguna & Review Pendaftaran Warga Baru (KETUA_RT & SEKRETARIS)
 router.get(
   '/users',
