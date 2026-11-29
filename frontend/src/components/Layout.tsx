@@ -19,10 +19,11 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetch, roleLabel } from '../lib/api';
 import { EmergencyAlert } from '../types';
 import { PanicModal } from './PanicModal';
+import { DemoNoticeModal } from './DemoNoticeModal';
 import { BrandLogo } from './BrandLogo';
 
 export function Layout() {
-  const { user, settings, logout } = useAuth();
+  const { user, settings, showDemoNotice, dismissDemoNotice, logout } = useAuth();
   const location = useLocation();
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [panicOpen, setPanicOpen] = useState(false);
@@ -443,6 +444,7 @@ export function Layout() {
       )}
 
       <PanicModal open={panicOpen} onClose={() => setPanicOpen(false)} onSuccess={fetchAlerts} />
+      <DemoNoticeModal open={showDemoNotice} onDismiss={dismissDemoNotice} />
     </div>
   );
 }

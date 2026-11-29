@@ -14,6 +14,8 @@ interface AuthContextValue {
   kk: Record<string, any> | null;
   settings: RtSettings | null;
   loading: boolean;
+  showDemoNotice: boolean;
+  dismissDemoNotice: () => void;
   login: (identifier: string, password: string) => Promise<void>;
   register: (payload: { nik?: string; no_wa?: string; nama: string; password: string }) => Promise<RegisterResult>;
   logout: () => void;
@@ -28,6 +30,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [kk, setKk] = useState<Record<string, any> | null>(null);
   const [settings, setSettings] = useState<RtSettings | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showDemoNotice, setShowDemoNotice] = useState(false);
+
+  const dismissDemoNotice = () => setShowDemoNotice(false);
 
   const refreshProfile = async () => {
     const token = getToken();
@@ -71,6 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(data.token);
     setUser(data.user);
     await refreshProfile();
+    setShowDemoNotice(true);
   };
 
   const register = async (payload: { nik?: string; no_wa?: string; nama: string; password: string }) => {
@@ -106,10 +112,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setWarga(null);
     setKk(null);
+    setShowDemoNotice(false);
   };
 
   return (
-    <AuthContext.Provider value={{ user, warga, kk, settings, loading, login, register, logout, refreshProfile }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        warga,
+        kk,
+        settings,
+        loading,
+        showDemoNotice,
+        dismissDemoNotice,
+        login,
+        register,
+        logout,
+        refreshProfile,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
