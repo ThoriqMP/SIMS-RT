@@ -29,6 +29,8 @@ export function Layout() {
   const [alerts, setAlerts] = useState<EmergencyAlert[]>([]);
   const [pendingUsers, setPendingUsers] = useState(0);
   const canManageUsers = Boolean(user && ['KETUA_RT', 'SEKRETARIS'].includes(user.role));
+  const isProfilRoute = location.pathname === '/profil' || location.pathname.startsWith('/profil/');
+  const isProfilSubpage = location.pathname.startsWith('/profil/');
 
   const fetchAlerts = async () => {
     try {
@@ -161,8 +163,12 @@ export function Layout() {
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0 w-full">
-        {/* Top Mobile/Context Header */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-8 h-14 lg:h-16 flex items-center justify-between">
+        {/* Top Mobile/Context Header (hidden on mobile /profil routes so profile has its own clean header) */}
+        <header
+          className={`sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-8 h-14 lg:h-16 items-center justify-between ${
+            isProfilRoute ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
           <div className="flex items-center gap-2.5">
             <Link to="/dasbor" className="lg:hidden flex items-center gap-2">
               <BrandLogo size="sm" />
@@ -245,7 +251,15 @@ export function Layout() {
           </div>
         )}
 
-        <main className="flex-1 p-3.5 sm:p-5 lg:p-8 max-w-7xl w-full min-w-0 mx-auto pb-28 lg:pb-10">
+        <main
+          className={`flex-1 max-w-7xl w-full min-w-0 mx-auto ${
+            isProfilSubpage
+              ? 'p-0 lg:p-8 pb-6 lg:pb-10'
+              : isProfilRoute
+                ? 'p-0 lg:p-8 pb-28 lg:pb-10'
+                : 'p-3.5 sm:p-5 lg:p-8 pb-28 lg:pb-10'
+          }`}
+        >
           <Outlet />
         </main>
       </div>
@@ -376,7 +390,8 @@ export function Layout() {
         </div>
       )}
 
-      {/* Floating Glass Mobile Bottom Navigation */}
+      {/* Floating Glass Mobile Bottom Navigation (hidden on /profil/* form sub-pages) */}
+      {!isProfilSubpage && (
       <nav
         aria-label="Navigasi Dasbor Mobile"
         className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[360px] rounded-full bg-white/85 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 shadow-[0_12px_32px_-4px_rgba(8,23,74,0.22)] ring-1 ring-[#08174A]/10 p-1.5 grid grid-cols-5 gap-1"
@@ -425,6 +440,7 @@ export function Layout() {
           )}
         </button>
       </nav>
+      )}
 
       <PanicModal open={panicOpen} onClose={() => setPanicOpen(false)} onSuccess={fetchAlerts} />
     </div>

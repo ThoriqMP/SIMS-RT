@@ -16,6 +16,9 @@ import { InventarisPage } from './pages/InventarisPage';
 import { PengaduanPage } from './pages/PengaduanPage';
 import { LaporanPage } from './pages/LaporanPage';
 import { ProfilPage } from './pages/ProfilPage';
+import { ProfilEditPage } from './pages/ProfilEditPage';
+import { ProfilKeluargaPage } from './pages/ProfilKeluargaPage';
+import { ProfilKeamananPage } from './pages/ProfilKeamananPage';
 import { ManajemenPenggunaPage } from './pages/ManajemenPenggunaPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -61,6 +64,9 @@ export function App() {
             <Route path="/pengaduan" element={<PengaduanPage />} />
             <Route path="/laporan" element={<LaporanPage />} />
             <Route path="/profil" element={<ProfilPage />} />
+            <Route path="/profil/edit" element={<ProfilEditPage />} />
+            <Route path="/profil/keluarga" element={<ProfilKeluargaPage />} />
+            <Route path="/profil/keamanan" element={<ProfilKeamananPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
